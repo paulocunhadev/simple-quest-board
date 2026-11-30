@@ -544,3 +544,33 @@
     font-size: 0.8rem;
     color: #333;
 }
+
+/* ==========================================================================
+   9. BADGE DE RECOMPENSA PENDENTE (Feature 1.3)
+   ========================================================================== */
+.quest-rewards-badge {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border-left: 4px solid #fbbf24;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    box-shadow: 0 2px 4px rgba(251, 191, 36, 0.3);
+    animation: pulse-gold 2s ease-in-out infinite;
+}
+
+.quest-rewards-badge i {
+    font-size: 1.2em;
+}
+
+@keyframes pulse-gold {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.9; }
+}
+
+/* ==========================================================================
+   */

@@ -12,6 +12,60 @@ const QUEST_CATEGORIES = {
     character: { label: "Quest de Personagem", icon: "fas fa-user-shield" }
 };
 
+// Templates de Missão Rápida (Feature 1.4)
+const QUICK_TEMPLATES = {
+    exploration: {
+        titleTemplate: "Explorar {{location}}",
+        descTemplate: "Descobrir a verdade sobre {{mystery}}...",
+        taskTemplates: ["Chegar ao local", "Investigar pistas", "Retornar com relatório"],
+        rewardTemplates: ["100 PO", "Experiência +50"]
+    },
+    combat: {
+        titleTemplate: "Defender {{location}} de {{threat}}",
+        descTemplate: "Proteger o local das criaturas inimigas...",
+        taskTemplates: ["Chegar ao local", "Derrotar todas as ameaças", "Retornar"],
+        rewardTemplates: ["75 PO", "Combat XP +30"]
+    },
+    social: {
+        titleTemplate: "Negociar com {{npc}}",
+        descTemplate: "Concluir acordo comercial/político...",
+        taskTemplates: ["Encontrar NPC", "Conversar e negociar", "Assinar acordo"],
+        rewardTemplates: ["50 PO", "Informação valiosa"]
+    },
+    investigation: {
+        titleTemplate: "Investigar Incidente em {{location}}",
+        descTemplate: "Encontrar o culpado por {{incident}}...",
+        taskTemplates: ["Coletar evidências", "Interrogar testemunhas", "Prender suspeito"],
+        rewardTemplates: ["120 PO", "Glória da justiça"]
+    }
+};
+
+// Helper para gerar missão a partir do template
+function generateQuestFromTemplate(templateName) {
+    const template = QUICK_TEMPLATES[templateName];
+    if (!template) return null;
+
+    // Gerar tasks
+    const tasks = template.taskTemplates.map(text => ({ text, completed: false }));
+
+    // Gerar rewards
+    const rewards = template.rewardTemplates.map((text, index) => {
+        const typeKeys = Object.keys(REWARD_TYPES);
+        const typeIndex = (index % typeKeys.length);
+        return {
+            type: typeKeys[typeIndex],
+            text: text
+        };
+    });
+
+    return {
+        title: template.titleTemplate,
+        description: template.descTemplate,
+        tasks: tasks,
+        rewards: rewards
+    };
+}
+
 class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     #currentStatusFilter = "all";
     #currentCategoryFilter = "all";
@@ -166,19 +220,54 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!game.user.isGM) return;
         await this.saveStateFromDOM();
 
-        const currentQuests = foundry.utils.deepClone(game.settings.get("simple-quest-board", "quests") || []);
+        // Nova implementação com escolha de template rápido (Feature 1.4)
+        const templateChoice = await Dialog.prompt({
+            title: "Criar Nova Missão",
+            content: `
+                <form class="flexcol" style="gap: 10px; padding: 8px;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <label style="font-weight: bold; min-width: 140px;">Tipo:</label>
+                        <select name="template" style="flex: 1; padding: 6px; border-radius: 4px; border: 1px solid #8b6d43;">
+                            <option value="blank">Missão em Branco</option>
+                            <option value="exploration">Exploração</option>
+                            <option value="combat">Combate</option>
+                            <option value="social">Social/Política</option>
+                            <option value="investigation">Investigação</option>
+                        </select>
+                    </div>
+                </form>
+            `,
+            ok: { label: "Continuar", callback: (e, btn) => btn.form.elements.template.value },
+            cancel: { label: "Cancelar" },
+            rejectClose: false
+        });
+
+        if (!templateChoice) return; // Cancelado
+        const templateName = templateChoice;
+
+        let newQuestTemplate = null;
+
+        if (templateName === "blank") {
+            // Missão em branco - vai ser preenchida manualmente
+            newQuestTemplate = { title: "Nova Missão", description: "", tasks: [], rewards: [] };
+        } else {
+            // Template preenchido automaticamente
+            newQuestTemplate = generateQuestFromTemplate(templateName);
+        }
+
         currentQuests.push({
             id: foundry.utils.randomID(),
-            title: "Nova Missão",
+            title: newQuestTemplate.title || "Nova Missão",
             category: "side",
-            description: "Detalhes da missão...",
-            rewards: [],
+            description: newQuestTemplate.description || "Detalhes da missão...",
+            rewards: newQuestTemplate.rewards || [],
             contratants: [],
-            tasks: [],
+            tasks: newQuestTemplate.tasks || [],
             img: "",
             status: "available",
             acceptedBy: ""
         });
+
         await game.settings.set("simple-quest-board", "quests", currentQuests);
     }
 
@@ -413,6 +502,40 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
         await QuestBoardApp.postChatNotification(quest, "Missão Compartilhada");
     }
 
+    // --- Notificações In-Game (Feature 1.1) ---
+    static async _onGMNotify(quest, updatedBy, changes = []) {
+        const enrichedDescription = await TextEditor.enrichHTML(quest.description || "", {
+            async: true,
+            secrets: game.user.isGM
+        });
+
+        const catConfig = QUEST_CATEGORIES[quest.category || "side"] || QUEST_CATEGORIES.side;
+        const rewardsList = (quest.rewards || []).map(r => ({ ...r, icon: REWARD_TYPES[r.type]?.icon || "fas fa-gift" }));
+
+        const content = await renderTemplate("modules/simple-quest-board/templates/quest-notification.hbs", {
+            id: quest.id,
+            title: quest.title,
+            categoryLabel: catConfig.label,
+            categoryIcon: catConfig.icon,
+            enrichedDescription,
+            rewards: rewardsList,
+            acceptedBy: quest.acceptedBy,
+            updatedBy: updatedBy,
+            changes: changes,
+            img: quest.img,
+            tasks: quest.tasks || [],
+            contratants: quest.contratants || []
+        });
+
+        await ChatMessage.create({
+            user: game.user.id,
+            speaker: ChatMessage.getSpeaker({ alias: "Quadro de Missões" }),
+            content: content,
+            sound: CONST.CHAT_SOUNDS.OOC ?? "none",
+            pos: 0 // Top-left corner
+        });
+    }
+
     // --- Lógica Híbrida de Atualização de Status (Client / GM) ---
     static async updateQuestStatus(questId, newStatus, acceptedBy = null) {
         // Se for um Jogador, repassa a alteração via Socket
@@ -452,9 +575,22 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (updatedQuest) {
             if (newStatus === "in_progress") {
                 QuestBoardApp.postChatNotification(updatedQuest, `Missão Aceita por ${updatedQuest.acceptedBy}!`);
+                // Notificar players conectados
+                game.socket.emit("module.simple-quest-board", {
+                    action: "notifyManualUpdate",
+                    quest: updatedQuest,
+                    updatedBy: game.user.name,
+                    changes: ["Status alterado para: Aceita"]
+                });
             } else if (newStatus === "completed") {
-                AudioHelper.play({ src: "sounds/lock.wav", volume: 0.8 }, true);
+                ui.notifications.info("🎉 Missão Concluída!");
                 QuestBoardApp.postChatNotification(updatedQuest, "🎉 Missão Concluída!");
+                game.socket.emit("module.simple-quest-board", {
+                    action: "notifyManualUpdate",
+                    quest: updatedQuest,
+                    updatedBy: game.user.name,
+                    changes: ["Status alterado para: Concluída"]
+                });
             }
         }
     }
@@ -633,11 +769,17 @@ Hooks.once("init", () => {
 
     game.modules.get("simple-quest-board").QuestBoardApp = QuestBoardApp;
 
-    // Escuta do GM para solicitações via Socket
+    // Escuta do GM para solicitações via Socket (inclui notificações)
     game.socket.on("module.simple-quest-board", async (data) => {
         if (!game.user.isGM) return;
+
         if (data.action === "requestUpdateStatus") {
             await QuestBoardApp.updateQuestStatus(data.questId, data.newStatus, data.acceptedBy);
+        }
+
+        // Notificar players quando GM atualiza missão manualmente
+        if (data.action === "notifyManualUpdate") {
+            await QuestBoardApp._onGMNotify(data.quest, data.updatedBy, data.changes || []);
         }
     });
 });

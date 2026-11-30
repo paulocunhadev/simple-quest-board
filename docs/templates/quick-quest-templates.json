@@ -1,0 +1,26 @@
+{
+    "exploration": {
+        "title": "Explorar {{location}}",
+        "description": "Descobrir a verdade sobre {{mystery}}...",
+        "tasks": ["Chegar ao local", "Investigar pistas", "Retornar com relatório"],
+        "rewards": ["100 PO", "Experiência +50", "Reputação"]
+    },
+    "combat": {
+        "title": "Defender {{location}} de {{threat}}",
+        "description": "Proteger o local das criaturas inimigas...",
+        "tasks": ["Chegar ao local", "Derrotar todas as ameaças", "Retornar"],
+        "rewards": ["75 PO", "Combat XP +30"]
+    },
+    "social": {
+        "title": "Negociar com {{npc}}",
+        "description": "Concluir acordo comercial/político...",
+        "tasks": ["Encontrar NPC", "Conversar e negociar", "Assinar acordo"],
+        "rewards": ["50 PO", "Informação valiosa"]
+    },
+    "investigation": {
+        "title": "Investigar Incidente em {{location}}",
+        "description": "Encontrar o culpado por {{incident}}...",
+        "tasks": ["Coletar evidências", "Interrogar testemunhas", "Prender suspeito"],
+        "rewards": ["120 PO", "Glória da justiça"]
+    }
+}

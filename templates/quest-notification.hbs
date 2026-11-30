@@ -1,0 +1,30 @@
+<div class="simple-quest-notification chat-card quest-card" data-id="{{id}}">
+    <div class="notification-header">
+        <i class="fas fa-bell"></i>
+        <span>Missão Atualizada</span>
+    </div>
+
+    <header class="card-header">
+        <h3 class="quest-card-title">{{title}}</h3>
+    </header>
+
+    <div class="notification-meta">
+        <i class="fas fa-user-shield"></i>
+        <span class="updated-by">Atualizado por: {{updatedBy}}</span>
+    </div>
+
+    <div class="notification-content quest-description">
+        {{{enrichedDescription}}}
+    </div>
+
+    {{#if changes.length}}
+    <div class="changes-list">
+        <strong>Mudanças:</strong>
+        <ul>
+            {{#each changes}}
+            <li>{{this}}</li>
+            {{/each}}
+        </ul>
+    </div>
+    {{/if}}
+</div>

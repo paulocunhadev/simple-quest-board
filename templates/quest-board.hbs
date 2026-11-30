@@ -176,6 +176,14 @@
                 </div>
                 {{/if}}
 
+                <!-- Badge de Recompensa Pendente (Feature 1.3) -->
+                {{#if this.acceptedBy}}
+                <div class="quest-rewards-badge">
+                    <i class="fas fa-gift"></i>
+                    <span>⚡ Recompensas pendentes!</span>
+                </div>
+                {{/if}}
+
                 {{#if this.contratants.length}}
                 <div class="quest-givers-player">
                     <strong><i class="fas fa-user-shield"></i> Contratante(s):</strong>
