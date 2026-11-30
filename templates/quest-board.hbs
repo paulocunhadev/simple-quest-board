@@ -2,7 +2,7 @@
     <div class="quest-board-header">
         <div class="header-controls-row">
             {{#if isGM}}
-            <button type="button" class="btn-add" data-action="addQuest" title="Criar Nova Missão">
+            <button type="button" class="btn-add" data-action="addQuest" title="Criar Nova Missão" style="animation: slideInLeft 0.3s ease-out;">
                 <i class="fas fa-plus"></i> <span>Nova Missão</span>
             </button>
             {{/if}}
@@ -31,7 +31,10 @@
 
     <div class="quest-list">
         {{#each quests}}
-        <div class="quest-card category-{{this.category}} status-{{this.status}}" data-id="{{this.id}}" draggable="{{#if ../isGM}}true{{else}}false{{/if}}">
+        <div class="quest-card category-{{this.category}} status-{{this.status}}"
+             data-id="{{this.id}}"
+             data-new="{{eq this.status 'available'}}"
+             draggable="{{#if ../isGM}}true{{else}}false{{/if}}">
             <div class="quest-header">
                 {{#if ../isGM}}
                 <div class="drag-handle" title="Arraste para reordenar">
@@ -47,7 +50,7 @@
                         <option value="character" {{#if (eq this.category 'character')}} selected{{/if}}>Quest de Personagem</option>
                     </select>
 
-                    <select class="quest-select status-select" data-id="{{this.id}}">
+                    <select class="quest-select status-select" data-id="{{this.id}}" style="animation: fadeIn 0.3s ease-out;">
                         <option value="available" {{#if this.isAvailable}} selected{{/if}}>Disponível</option>
                         <option value="in_progress" {{#if this.isInProgress}} selected{{/if}}>Em Andamento</option>
                         <option value="completed" {{#if this.isCompleted}} selected{{/if}}>Concluída</option>

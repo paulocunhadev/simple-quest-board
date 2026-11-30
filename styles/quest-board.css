@@ -898,9 +898,105 @@
     border-radius: var(--radius-md);
     border: 3px solid var(--border-medium);
     box-shadow: var(--shadow-md);
+    transition: all var(--transition-base);
 }
 
-.quest-givers-player {
+.quest-img:hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-light);
+}
+
+/* Image picker modal overlay (hidden by default) */
+.image-picker-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.image-picker-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.image-picker-content {
+    background: var(--bg-light);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-lg);
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-xl);
+}
+
+.image-picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+}
+
+.image-picker-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.btn-close-picker {
+    background: transparent;
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+}
+
+.btn-close-picker:hover {
+    background: rgba(139, 126, 97, 0.1);
+    border-color: var(--primary-light);
+    color: var(--text-primary);
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.image-option {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.image-option:hover {
+    transform: scale(1.05);
+    border-color: var(--primary-light);
+    box-shadow: var(--shadow-md);
+}
+
+.image-option.selected {
+    border-color: var(--status-available);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+/* ==========================================================================
+   16. ASSIGNEE BADGE - Modern Assignee Indicator
+   ========================================================================== */
     background: rgba(148, 163, 184, 0.05);
     padding: var(--spacing-sm);
     border-radius: var(--radius-md);
@@ -1091,14 +1187,236 @@ input:focus-visible {
     }
 }
 
-/* ==========================================================================
-   END OF CSS - Simple Quest Board Modern UI/UX Style Sheet
-   ========================================================================== */
 @keyframes slideInUp {
     from {
         opacity: 0;
         transform: translateY(10px);
     }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Image preview on hover */
+.quest-givers-player,
+.quest-rewards-player {
+    transition: all var(--transition-fast);
+}
+
+.quest-givers-player:hover,
+.quest-rewards-player:hover {
+    box-shadow: inset 0 0 10px rgba(139, 126, 97, 0.1);
+}
+
+/* Smooth checkbox animations for tasks */
+.task-checkbox {
+    accent-color: var(--status-available);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.task-checkbox:checked {
+    transform: scale(1.1);
+}
+
+.task-checkbox:hover {
+    accent-color: var(--primary-light);
+}
+
+/* Enhanced reward tag entrance */
+.reward-tag {
+    animation: fadeInRight 0.3s ease-out forwards;
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Pulse animation for new quest cards */
+.quest-card[data-new="true"] {
+    animation: pulse-quest 1s ease-out;
+}
+
+@keyframes pulse-quest {
+    0% { transform: scale(0.95); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Hover glow effect on quest cards */
+.quest-card:hover::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(var(--radius-md) + 4px);
+    padding: 2px;
+    background: linear-gradient(45deg,
+        var(--primary-light),
+        transparent,
+        var(--secondary-light));
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.3;
+}
+
+/* Enhanced focus rings for accessibility */
+*:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(139, 126, 97, 0.2),
+                0 2px 8px rgba(139, 126, 97, 0.15);
+}
+
+/* Smooth scrollbar thumb animation */
+.quest-board-container::-webkit-scrollbar-thumb:vertical {
+    min-height: 45px;
+}
+
+.quest-board-container::-webkit-scrollbar-thumb:horizontal {
+    min-width: 45px;
+}
+
+/* Add visual feedback for drag operations */
+.giver-dropzone,
+.rewards-section-gm {
+    position: relative;
+    overflow: visible;
+}
+
+.giver-dropzone.drag-over,
+.rewards-section-gm.drag-over {
+    border-style: solid;
+    border-color: var(--secondary);
+    background: linear-gradient(135deg,
+        rgba(26, 181, 168, 0.15) 0%,
+        rgba(26, 181, 168, 0.05) 100%);
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(26, 181, 168, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.giver-dropzone.drag-over::before,
+.rewards-section-gm.drag-over::before {
+    content: 'Drop here!';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--secondary);
+    opacity: 0;
+    animation: dropHint 0.3s ease-out forwards;
+}
+
+@keyframes dropHint {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Quest title emphasis for available quests */
+.quest-card.status-available .quest-title-player {
+    color: var(--status-available);
+}
+
+.quest-card.status-in_progress .quest-title-player {
+    color: var(--status-in-progress);
+}
+
+.quest-card.status-completed .quest-title-player {
+    color: var(--status-completed);
+}
+
+/* Smooth category tag transitions */
+.category-tag,
+.status-tag {
+    transition: all var(--transition-fast);
+}
+
+.category-tag:hover,
+.status-tag:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Progress bar smooth fill */
+.progress-bar-fill {
+    will-change: width;
+}
+
+/* Reward tag gradient animation */
+.reward-tag {
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Button loading states */
+.btn-add[disabled],
+.btn-distribute-rewards[disabled],
+.btn-accept[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-add[disabled]:hover,
+.btn-distribute-rewards[disabled]:hover,
+.btn-accept[disabled]:hover {
+    transform: none;
+}
+
+/* Shake animation for delete button */
+.btn-delete:hover {
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+    20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+/* ==========================================================================
+   END OF CSS - Simple Quest Board Modern UI/UX Style Sheet
+   ========================================================================== */
     to {
         opacity: 1;
         transform: translateY(0);
