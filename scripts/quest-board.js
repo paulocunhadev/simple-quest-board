@@ -71,6 +71,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     #currentCategoryFilter = "all";
     #searchQuery = "";
     #draggedCardId = null;
+    #collapsedQuests = []; // IDs de quests colapsadas
 
     static DEFAULT_OPTIONS = {
         id: "simple-quest-board",
@@ -176,7 +177,8 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             quests,
             currentStatusFilter: this.#currentStatusFilter,
             currentCategoryFilter: this.#currentCategoryFilter,
-            searchQuery: this.#searchQuery
+            searchQuery: this.#searchQuery,
+            collapsedQuests: this.#collapsedQuests
         };
     }
 
@@ -674,7 +676,44 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             });
         });
 
-        // Drag & Drop
+        // Collapse/Expand Quests
+        this.element.querySelectorAll(".btn-collapse-expand").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+                e.preventDefault();
+                const questId = btn.dataset.id || btn.closest(".quest-card")?.dataset.id;
+
+                await this.saveStateFromDOM();
+
+                // Toggle na UI
+                const card = document.querySelector(`.quest-card[data-id="${questId}"]`);
+                const wasCollapsed = card.classList.contains("is-collapsed");
+
+                if (wasCollapsed) {
+                    card.classList.remove("is-collapsed");
+                    this.#collapsedQuests = this.#collapsedQuests.filter(id => id !== questId);
+                } else {
+                    card.classList.add("is-collapsed");
+                    this.#collapsedQuests.push(questId);
+                }
+
+                await game.settings.set("simple-quest-board", "collapsedQuests", this.#collapsedQuests);
+            });
+        });
+
+        // Load collapsed quests from settings
+        const savedCollapsed = game.settings.get("simple-quest-board", "collapsedQuests") || [];
+        if (savedCollapsed.length > 0 && game.user.isGM) {
+            const currentQuests = foundry.utils.deepClone(game.settings.get("simple-quest-board", "quests") || []);
+            currentQuests.forEach(q => {
+                if (savedCollapsed.includes(q.id)) {
+                    const card = document.querySelector(`.quest-card[data-id="${q.id}"]`);
+                    if (card) card.classList.add("is-collapsed");
+                }
+            });
+        }
+
+        // Restante do _onRender apenas para GMs
+        if (!game.user.isGM) return;
         this.element.querySelectorAll(".reward-dropzone").forEach(dropzone => {
             dropzone.addEventListener("dragover", e => e.preventDefault());
             dropzone.addEventListener("drop", async (e) => {
@@ -727,7 +766,11 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
         this.element.querySelectorAll(".quest-card").forEach(card => {
             card.addEventListener("dragstart", (e) => {
-                this.#draggedCardId = card.dataset.id;
+                // Don't drag collapsed cards
+                if (card.classList.contains("is-collapsed")) return;
+
+                const questId = card.dataset.id;
+                this.#draggedCardId = questId;
                 e.dataTransfer.effectAllowed = "move";
             });
 

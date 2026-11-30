@@ -269,6 +269,64 @@
 }
 
 /* ==========================================================================
+   238. QUEST CARD EXPAND/COLLAPSE - Toggle Details
+   ========================================================================== */
+
+.quest-card.is-collapsed .quest-body,
+.quest-card.is-collapsed .quest-header-inputs,
+.quest-card.is-collapsed .quest-header-actions {
+    display: none !important;
+}
+
+.quest-card.is-collapsed {
+    padding: var(--spacing-sm);
+    min-height: 50px;
+}
+
+.quest-card.is-collapsed::before {
+    background: linear-gradient(90deg,
+        rgba(93, 78, 55, 0.3) 0%,
+        transparent 100%);
+}
+
+.btn-collapse-expand {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: all var(--transition-fast);
+    box-shadow: 0 2px 4px rgba(93, 78, 55, 0.3);
+    margin-right: var(--spacing-xs);
+}
+
+.btn-collapse-expand:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 4px 8px rgba(93, 78, 55, 0.4);
+}
+
+.btn-collapse-expand i {
+    font-size: 0.7em;
+    transition: transform var(--transition-fast);
+}
+
+.quest-card.is-collapsed .btn-collapse-expand i {
+    transform: rotate(45deg);
+}
+
+.quest-card.is-collapsed:hover::before {
+    background: linear-gradient(90deg,
+        rgba(93, 78, 55, 0.1) 0%,
+        transparent 100%);
+}
+
+/* ==========================================================================
    5. CARD HEADER - Modern Layout
    ========================================================================== */
 .quest-header {

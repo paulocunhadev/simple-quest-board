@@ -33,14 +33,19 @@
         {{#each quests}}
         <div class="quest-card category-{{this.category}} status-{{this.status}}"
              data-id="{{this.id}}"
-             data-new="{{eq this.status 'available'}}"
              draggable="{{#if ../isGM}}true{{else}}false{{/if}}">
-            <div class="quest-header">
-                {{#if ../isGM}}
-                <div class="drag-handle" title="Arraste para reordenar">
-                    <i class="fas fa-grip-vertical"></i>
-                </div>
+            {{#if ../isGM}}
+            <!-- Botão de Expandir/Colapsar -->
+            <button type="button" class="btn-collapse-expand" data-action="toggleQuestExpand" data-id="{{this.id}}" title="Ocultar detalhes da missão">
+                <i class="fas fa-plus"></i>
+            </button>
 
+            <!-- Drag Handle para reordenar -->
+            <div class="drag-handle" title="Arraste para reordenar">
+                <i class="fas fa-grip-vertical"></i>
+            </div>
+
+            <div class="quest-header">
                 <div class="quest-header-inputs">
                     <input type="text" class="quest-input title-input" data-field="title" value="{{this.title}}" placeholder="Título da Missão..." />
 
@@ -65,7 +70,7 @@
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
-                {{else}}
+            {{else}}
                 <div class="quest-header-player">
                     <h3 class="quest-title-player">{{this.title}}</h3>
                     <div class="quest-player-meta">
