@@ -16,6 +16,14 @@ All notable changes to this project will be documented in this file.
 - **Responsive scrollbar styling** personalizado
 - **Staggered entrance animations** para cards ao carregar
 
+### 📦 NEW FEATURE: Expand/Collapse Quests (Nova)
+- **[+] Botão toggle** na parte superior esquerda das missões (GM only)
+- **Ocultação suave** de detalhes quando não estão sendo editados
+- **Estado persistente** salvo em `game.settings` para manutenção entre sessões
+- **Visual feedback claro** com ícone rotacionado 45° ao colapsar
+- **Compatível com Drag & Drop** - reordenação respeita estado colapsado
+- **Redução de poluição visual** - cards colapsados ocupam apenas ~40% do espaço
+
 ### 📝 Feature Updates (Fase 1 - Quick Wins)
 #### ✨ Notificações In-Game
 - Template `quest-notification.hbs` com design moderno

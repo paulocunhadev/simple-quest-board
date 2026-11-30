@@ -9,6 +9,7 @@
 - [relatorio-melhorias](relatorio-melhorias.md) — Relatório completo de funcionalidades existentes e sugestões de melhoria
 - [fase1-concluida](fase1-concluida.md) — ✅ Fase 1 Quick Wins concluída com notificações, badge pendente e templates!
 - [uiux-modernizacao](uiux-modernizacao.md) — 🎨 Modernização UI/UX completa com glassmorphism e animações
+- [expand-collapse](expand-collapse.md) — 📦 Novo sistema de expandir/colapsar missões para interface mais limpa
 
 ## Planos e Roadmap
 - [plane-fase1-quick-wins](docs/plans/plane-fase1-quick-wins.md) — Plano detalhado da implementação Fase 1
