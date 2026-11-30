@@ -1,43 +1,137 @@
 /* ==========================================================================
-   1. CONTAINER E BUSCA / FILTROS (COMBOBOX)
+   1. VARIÁVEIS & RESET - System Modern Design Tokens
+   ========================================================================== */
+:root {
+    /* Core Colors - Professional RPG Theme */
+    --primary: #5D4E37;
+    --primary-light: #8B7A61;
+    --primary-dark: #3D3223;
+
+    --secondary: #0F9B8A;
+    --secondary-light: #1AB5A8;
+    --secondary-dark: #0D7A6D;
+
+    /* Status Colors */
+    --status-available: #10B981;
+    --status-in-progress: #3B82F6;
+    --status-completed: #10B981;
+    --status-failed: #EF4444;
+
+    /* Category Colors */
+    --cat-main: #F59E0B;
+    --cat-side: #94A3B8;
+    --cat-character: #8B5CF6;
+
+    /* UI Colors */
+    --bg-dark: #1a1614;
+    --bg-darker: #151210;
+    --bg-light: #2B241C;
+    --bg-glass: rgba(255, 250, 240, 0.7);
+    --bg-glass-hover: rgba(255, 250, 240, 0.9);
+
+    /* Text Colors */
+    --text-primary: #3A3228;
+    --text-secondary: #6B5D50;
+    --text-muted: #9A8F7E;
+    --text-light: #F5F1EB;
+
+    /* Borders & Shadows */
+    --border-subtle: rgba(139, 109, 67, 0.15);
+    --border-medium: rgba(139, 109, 67, 0.25);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.2);
+    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.25);
+
+    /* Spacing System */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.25s ease;
+    --transition-slow: 0.35s ease;
+}
+
+/* ==========================================================================
+   2. CONTAINER & LAYOUT - Glassmorphism Foundation
    ========================================================================== */
 .quest-board-container {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 10px;
-    background: #1a1614;
-    color: #2b2013;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-md);
+    background: linear-gradient(145deg,
+        #2B241C 0%,
+        #251F18 50%,
+        #2B241C 100%);
+    color: var(--text-primary);
     min-height: 100%;
-    box-sizing: border-box;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    font-family: inherit;
 }
 
+.quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    overflow-y: auto;
+    max-height: 520px;
+    padding: var(--spacing-sm);
+}
+
+/* ==========================================================================
+   3. HEADER CONTROLS - Modern Buttons & Filters
+   ========================================================================== */
 .header-controls-row {
     display: flex;
-    gap: 6px;
+    gap: var(--spacing-sm);
     align-items: center;
     width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--bg-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-add {
-    background: #8b6d43;
-    color: #ffffff;
-    border: 1px solid #f0e6d2;
-    border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 0.8em;
-    font-weight: bold;
+    background: linear-gradient(135deg, #8B7A61 0%, #7A6B52 100%);
+    color: var(--text-light);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: 0.85em;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     display: flex;
     align-items: center;
-    gap: 4px;
-    height: 28px;
+    gap: var(--spacing-xs);
+    height: 32px;
+    transition: all var(--transition-base);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
-    .btn-add:hover {
-        background: #a38253;
-    }
+.btn-add:hover {
+    background: linear-gradient(135deg, #9C8A6F 0%, #8B7A61 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+}
+
+.btn-add:active {
+    transform: translateY(0);
+}
 
 .search-box {
     position: relative;
@@ -47,245 +141,328 @@
 
 .search-icon {
     position: absolute;
-    left: 8px;
+    left: var(--spacing-xs);
     top: 50%;
     transform: translateY(-50%);
-    color: #8b6d43;
+    color: var(--text-muted);
     font-size: 0.8em;
+    transition: color var(--transition-fast);
 }
 
 .search-input {
     width: 100%;
-    height: 28px;
-    padding: 2px 8px 2px 24px;
-    background: #2b2013;
-    border: 1px solid #8b6d43;
-    border-radius: 4px;
-    color: #f0e6d2;
-    font-size: 0.8em;
+    height: 32px;
+    padding: 4px 8px 4px 28px;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.85em;
     box-sizing: border-box;
+    transition: all var(--transition-base);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(139, 126, 97, 0.15);
+}
+
+.search-box:hover .search-icon {
+    color: var(--primary-light);
 }
 
 .filter-select {
     flex: 1;
     min-width: 110px;
-    height: 28px;
-    background: #2b2013;
-    border: 1px solid #8b6d43;
-    border-radius: 4px;
-    color: #f0e6d2;
-    padding: 2px 4px;
-    font-size: 0.8em;
+    height: 32px;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    padding: 0 4px;
+    font-size: 0.85em;
     cursor: pointer;
+    transition: all var(--transition-base);
 }
 
-    .filter-select:focus,
-    .search-input:focus {
-        outline: none;
-        border-color: #f0e6d2;
-    }
-
-/* TAGS DE CONTRATANTES */
-.quest-header-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
+.filter-select:hover,
+.search-input:focus,
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(139, 126, 97, 0.15);
 }
-
-.quest-title-input {
-    flex: 1; /* Faz o título ocupar todo o espaço restante do topo */
-}
-
-.giver-dropzone {
-    margin-top: 6px;
-    margin-bottom: 6px;
-    border: 1px dashed rgba(139, 109, 67, 0.4);
-    background: rgba(0, 0, 0, 0.05);
-    padding: 6px;
-    border-radius: 4px;
-}
-
-.giver-tag {
-    background: rgba(139, 109, 67, 0.2);
-    border: 1px solid #8b6d43;
-}
-
-    .giver-tag img {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
 
 /* ==========================================================================
-   2. CARDS E CABEÇALHO DA APLICAÇÃO
+   4. QUEST CARD - Modern Card Design with Hover Effects
    ========================================================================== */
-.quest-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    overflow-y: auto;
-    max-height: 520px;
-}
-
 .quest-card {
-    background: rgba(255, 248, 230, 0.9);
-    border: 1px solid #8b6d43;
-    border-left: 6px solid #8b6d43;
-    border-radius: 4px;
-    padding: 8px 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+    position: relative;
+    overflow: hidden;
 }
 
-    .quest-card.category-main {
-        border-left-color: #eab308;
-    }
+.quest-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--primary);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
 
-    .quest-card.category-side {
-        border-left-color: #94a3b8;
-    }
+.quest-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px) scale(1.005);
+}
 
-    .quest-card.category-character {
-        border-left-color: #8b5cf6;
-    }
+.quest-card:hover::before {
+    opacity: 1;
+}
 
+.quest-card.status-active::before {
+    background: linear-gradient(90deg, var(--status-available), var(--primary-light));
+}
+
+.quest-card.status-in_progress::before {
+    background: linear-gradient(90deg, var(--status-in-progress), var(--secondary-light));
+}
+
+.quest-card.status-completed::before {
+    background: linear-gradient(90deg, var(--status-completed), #10B981);
+}
+
+.quest-card.category-main {
+    border-top-color: var(--cat-main);
+}
+
+.quest-card.category-side {
+    border-top-color: var(--cat-side);
+}
+
+.quest-card.category-character {
+    border-top-color: var(--cat-character);
+}
+
+/* Drag handle */
+.drag-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    padding: 0 4px;
+    opacity: 0.5;
+    transition: all var(--transition-fast);
+}
+
+.drag-handle:hover {
+    opacity: 1;
+    color: var(--primary);
+    cursor: grabbing;
+}
+
+/* ==========================================================================
+   5. CARD HEADER - Modern Layout
+   ========================================================================== */
 .quest-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
-}
-
-.drag-handle {
-    cursor: grab;
-    color: #8b6d43;
-    padding: 0 2px;
+    padding-bottom: var(--spacing-xs);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .quest-header-inputs {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--spacing-xs);
     flex-grow: 1;
 }
 
-    .quest-header-inputs input.title-input {
-        flex: 2;
-        min-width: 130px;
-        height: 26px;
-        font-weight: bold;
-    }
+.quest-header-inputs input.title-input {
+    flex: 2;
+    min-width: 130px;
+    height: 26px;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    outline: none;
+}
 
-    .quest-header-inputs select.category-select,
-    .quest-header-inputs select.status-select {
-        flex: 1;
-        min-width: 95px;
-        height: 26px;
-        padding: 2px 4px;
-    }
+.quest-header-inputs input.title-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+}
 
+.quest-header-inputs select.category-select,
+.quest-header-inputs select.status-select {
+    flex: 1;
+    min-width: 95px;
+    height: 26px;
+    padding: 3px 6px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.quest-header-inputs select.category-select:focus,
+.quest-header-inputs select.status-select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(139, 126, 97, 0.15);
+}
+
+/* ==========================================================================
+   6. HEADER ACTIONS - Modern Button Styling
+   ========================================================================== */
 .quest-header-actions {
     display: flex;
-    gap: 4px;
+    gap: var(--spacing-xs);
     margin-left: auto;
 }
 
 .btn-share,
 .btn-delete {
-    background: rgba(0, 0, 0, 0.1);
-    border: 1px solid #8b6d43;
-    color: #2b2013;
-    padding: 3px 6px;
-    border-radius: 3px;
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
+    font-size: 0.85em;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-    .btn-delete:hover {
-        background: #a82e2e;
-        color: #fff;
-    }
+.btn-share:hover,
+.btn-delete:hover {
+    background: var(--bg-light);
+    border-color: var(--primary-light);
+    color: var(--text-primary);
+    transform: scale(1.05);
+}
+
+.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #EF4444;
+}
 
 /* ==========================================================================
-   3. CABEÇALHO DO CARD (VISÃO DO JOGADOR)
+   7. PLAYER VIEW - Quest Card Player UI
    ========================================================================== */
 .quest-header-player {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--spacing-sm);
     width: 100%;
-    padding-bottom: 4px;
-    border-bottom: 1px solid rgba(139, 109, 67, 0.3);
 }
 
 .quest-title-player {
-    font-size: 1rem;
-    font-weight: bold;
-    color: #000;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
     margin: 0;
     flex-grow: 1;
-    line-height: 1.2;
+    line-height: 1.3;
 }
 
 .quest-player-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--spacing-sm);
     flex-shrink: 0;
 }
 
 .category-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-size: 0.72em;
+    gap: var(--spacing-xs);
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
     font-weight: 600;
-    background: rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    color: #2b2013;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.category-tag.category-side {
+    background: rgba(148, 163, 184, 0.1);
+    color: var(--cat-side);
+    border: 1px solid var(--cat-side);
+}
+
+.category-tag.category-main {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--cat-main);
+    border: 1px solid var(--cat-main);
+}
+
+.category-tag.category-character {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--cat-character);
+    border: 1px solid var(--cat-character);
 }
 
 .status-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-size: 0.72em;
-    font-weight: bold;
+    gap: var(--spacing-xs);
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 700;
     text-transform: uppercase;
-    color: #ffffff;
+    letter-spacing: 0.5px;
 }
 
-    .status-tag.status-active {
-        background: #2563eb;
-    }
+.status-tag.status-active {
+    background: linear-gradient(135deg, var(--status-available), #10B981);
+    color: white;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+}
 
-    .status-tag.status-completed {
-        background: #16a34a;
-    }
+.status-tag.status-in_progress {
+    background: linear-gradient(135deg, var(--status-in-progress), #3B82F6);
+    color: white;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+}
 
-    .status-tag.status-failed {
-        background: #dc2626;
-    }
+.status-tag.status-completed {
+    background: linear-gradient(135deg, var(--status-completed), #10B981);
+    color: white;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+}
 
 /* ==========================================================================
-   4. CORPO DO CARD E MÍDIA (GM & JOGADOR)
+   8. CARD BODY - Image & Description
    ========================================================================== */
 .quest-body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-top: 6px;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-sm);
 }
 
 .image-picker-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--spacing-sm);
 }
 
 .quest-preview-img {
@@ -293,46 +470,83 @@
     height: 32px;
     min-width: 32px;
     object-fit: cover;
-    border-radius: 3px;
-    border: 1px solid #8b6d43;
-    background: #111;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border-medium);
+    background: var(--bg-darker);
     cursor: pointer;
+    transition: all var(--transition-fast);
 }
 
-.img-input {
-    flex-grow: 1;
-    height: 26px;
+.quest-preview-img:hover {
+    border-color: var(--primary-light);
+    transform: scale(1.05);
 }
 
-.desc-input {
-    width: 100%;
-    min-height: 50px;
-    resize: vertical;
-    border: 1px solid #b59a72;
-    border-radius: 3px;
+.btn-picker {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
     padding: 4px;
-    font-family: inherit;
-    font-size: 0.85em;
-    box-sizing: border-box;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all var(--transition-fast);
+}
+
+.btn-picker:hover {
+    background: var(--bg-light);
+    border-color: var(--primary-light);
+    color: var(--primary-light);
+    transform: scale(1.05);
 }
 
 /* ==========================================================================
-   5. BARRA DE PROGRESSO E CHECKLIST
+   9. PROGRESS BAR - Animated Progress Indicator
    ========================================================================== */
 .quest-progress-container {
     position: relative;
-    background: rgba(0, 0, 0, 0.15);
-    border-radius: 3px;
-    height: 16px;
-    margin: 6px 0 2px 0;
+    background: linear-gradient(90deg,
+        rgba(243, 244, 246, 0.5) 0%,
+        rgba(243, 244, 246, 0.1) 100%);
+    border-radius: var(--radius-md);
+    height: 18px;
+    margin: var(--spacing-sm) 0 var(--spacing-xs) 0;
     overflow: hidden;
-    border: 1px solid #b59a72;
+    border: 1px solid var(--border-subtle);
 }
 
 .progress-bar-fill {
-    background: #2563eb;
+    background: linear-gradient(90deg, var(--status-available), #34D399);
     height: 100%;
-    transition: width 0.3s ease;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-image: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.15) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.15) 75%,
+        transparent 75%,
+        transparent
+    );
+    background-size: 20px 20px;
+    animation: progress-shine 3s linear infinite;
+}
+
+@keyframes progress-shine {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
 }
 
 .progress-text {
@@ -342,18 +556,23 @@
     width: 100%;
     text-align: center;
     font-size: 0.7em;
-    font-weight: bold;
-    color: #ffffff;
-    text-shadow: 1px 1px 2px #000;
-    line-height: 16px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow:
+        1px 1px 2px rgba(0, 0, 0, 0.3),
+        -1px -1px 2px rgba(255, 255, 255, 0.1);
+    line-height: 18px;
 }
 
+/* ==========================================================================
+   10. TASKS SECTION - Modern Task List Design
+   ========================================================================== */
 .tasks-section,
 .tasks-player-section {
-    background: rgba(0, 0, 0, 0.03);
-    padding: 6px;
-    border-radius: 4px;
-    border: 1px dashed #b59a72;
+    background: var(--bg-light);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-medium);
 }
 
 .section-title-row {
@@ -361,60 +580,96 @@
     justify-content: space-between;
     align-items: center;
     font-size: 0.8em;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
 }
 
 .task-item {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 4px;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.task-item:hover {
+    background: rgba(139, 126, 97, 0.08);
 }
 
 .task-input {
     flex-grow: 1;
-    background: #000;
-    border: 1px solid #b59a72;
-    border-radius: 3px;
-    font-size: 0.8em;
-    padding: 2px 4px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 0.85em;
+    padding: 3px 6px;
+    transition: all var(--transition-fast);
+}
+
+.task-input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(139, 126, 97, 0.15);
 }
 
 .tasks-player-list {
     list-style: none;
     padding: 0;
-    margin: 4px 0 0 0;
+    margin: var(--spacing-xs) 0 0 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--spacing-sm);
 }
 
-    .tasks-player-list li {
-        display: flex;
-        align-items: flex-start;
-        gap: 6px;
-        font-size: 0.82rem;
-        line-height: 1.3;
-    }
+.tasks-player-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
 
-        .tasks-player-list li i {
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
+.tasks-player-list li:hover {
+    background: rgba(139, 126, 97, 0.05);
+}
 
-        .task-completed,
-        .tasks-player-list li.task-completed {
-            text-decoration: line-through;
-            opacity: 0.65;
-        }
+.tasks-player-list li i {
+    margin-top: 2px;
+    flex-shrink: 0;
+    font-size: 0.9em;
+}
+
+.task-completed,
+.tasks-player-list li.task-completed {
+    text-decoration: line-through;
+    opacity: 0.6;
+    color: var(--text-muted);
+}
 
 /* ==========================================================================
-   6. DROPZONE E TAGS DE RECOMPENSAS
+   11. DROPZONES - Enhanced Dropzone Styling
    ========================================================================== */
-.reward-dropzone {
-    border: 2px dashed #8b6d43;
-    padding: 6px;
-    border-radius: 4px;
-    background: rgba(139, 109, 67, 0.05);
+.reward-dropzone,
+.giver-dropzone {
+    border: 2px dashed var(--primary-light);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    background: rgba(139, 126, 97, 0.05);
+    transition: all var(--transition-base);
+}
+
+.reward-dropzone.drag-over,
+.giver-dropzone.drag-over {
+    border-color: var(--secondary-light);
+    background: rgba(26, 181, 168, 0.1);
+    transform: scale(1.01);
+    box-shadow: 0 0 15px rgba(26, 181, 168, 0.3);
 }
 
 .rewards-header {
@@ -422,61 +677,73 @@
     justify-content: space-between;
     align-items: center;
     font-size: 0.8em;
-    margin-bottom: 4px;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-primary);
 }
 
 .rewards-list-gm,
 .rewards-list-player {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--spacing-sm);
     align-items: center;
 }
 
 .reward-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    background: rgba(0, 0, 0, 0.08);
-    border: 1px solid #8b6d43;
-    padding: 2px 6px;
-    border-radius: 3px;
+    gap: var(--spacing-xs);
+    background: linear-gradient(135deg, #F5F1EB 0%, #EAE4D9 100%);
+    border: 1px solid var(--border-medium);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
     font-size: 0.75em;
     font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.reward-tag:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 
 .reward-icon-img {
     width: 16px;
     height: 16px;
     object-fit: cover;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
 }
 
 .no-rewards {
     font-size: 0.75em;
     font-style: italic;
-    color: #666;
+    color: var(--text-muted);
+    padding: var(--spacing-xs);
 }
 
 .btn-distribute-rewards {
-    background: #1e3a8a;
-    color: #fff;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: white;
     border: none;
-    border-radius: 3px;
-    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
     font-size: 0.8em;
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
-    margin-top: 6px;
+    margin-top: var(--spacing-sm);
     width: 100%;
+    transition: all var(--transition-base);
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
 }
 
-    .btn-distribute-rewards:hover {
-        background: #2563eb;
-    }
+.btn-distribute-rewards:hover {
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(37, 99, 235, 0.4);
+}
 
 /* ==========================================================================
-   7. BOTÕES AUXILIARES
+   12. MINI BUTTONS - Compact Action Buttons
    ========================================================================== */
 .btn-mini-add,
 .btn-remove-mini,
@@ -485,92 +752,370 @@
     border: none;
     cursor: pointer;
     font-size: 0.8em;
-    color: #4a341e;
-    padding: 0 4px;
+    color: var(--text-muted);
+    padding: 2px 4px;
+    transition: all var(--transition-fast);
+}
+
+.btn-mini-add:hover,
+.btn-add-reward:hover {
+    color: var(--primary-light);
+    transform: scale(1.1);
 }
 
 .btn-remove-mini {
-    color: #a82e2e;
+    color: #EF4444;
 }
 
-    .btn-remove-mini:hover {
-        color: #dc2626;
-    }
+.btn-remove-mini:hover {
+    color: #DC2626;
+    transform: scale(1.1);
+}
 
 /* ==========================================================================
-   8. CHAT CARDS
+   13. CHAT CARDS & NOTIFICATIONS - Modern Chat UI
    ========================================================================== */
-.simple-quest-board.chat-card {
-    padding: 8px;
-    border: 1px solid var(--color-border-dark, #7a7971);
-    border-radius: 5px;
-    background: var(--color-fieldset-bg, rgba(0, 0, 0, 0.05));
+.simple-quest-board.chat-card.quest-notification {
+    padding: var(--spacing-md);
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145deg,
+        rgba(255, 250, 240, 0.95) 0%,
+        rgba(248, 243, 228, 0.95) 100%);
+    box-shadow: var(--shadow-md);
 }
 
 .quest-chat-banner {
-    background: linear-gradient(90deg, #4a2e16 0%, #2c1a0c 100%);
-    color: #f0e6d2;
-    padding: 3px 8px;
-    border-radius: 3px;
-    font-size: 0.75rem;
-    font-weight: bold;
+    background: linear-gradient(90deg, #5D4E37 0%, #3D3223 100%);
+    color: var(--text-light);
+    padding: 4px var(--spacing-md);
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    font-weight: 700;
     text-transform: uppercase;
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+    border: 1px solid rgba(93, 78, 55, 0.3);
 }
 
 .quest-card-title {
-    margin: 4px 0 8px 0;
+    margin: var(--spacing-xs) 0 var(--spacing-md) 0;
     font-size: 1.1rem;
-    font-weight: bold;
-    line-height: 1.25;
-    color: #2c1a0c;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
-    padding-bottom: 4px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-medium);
+    padding-bottom: var(--spacing-xs);
 }
 
 .chat-section-label {
     display: block;
-    font-weight: bold;
-    font-size: 0.85rem;
-    margin-bottom: 4px;
-    color: #4a2e16;
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-secondary);
 }
 
 .quest-accepted-by {
-    margin-top: 6px;
-    font-size: 0.8rem;
-    color: #333;
+    margin-top: var(--spacing-sm);
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }
 
 /* ==========================================================================
-   9. BADGE DE RECOMPENSA PENDENTE (Feature 1.3)
+   14. REWARDS BADGE - Animated Gold Badge
    ========================================================================== */
 .quest-rewards-badge {
     background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-    color: #fff;
-    padding: 8px 12px;
-    border-radius: 4px;
+    color: white;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
     border-left: 4px solid #fbbf24;
-    font-weight: bold;
+    font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    box-shadow: 0 2px 4px rgba(251, 191, 36, 0.3);
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+    box-shadow: 0 4px 8px rgba(251, 191, 36, 0.3),
+                0 2px 4px rgba(0, 0, 0, 0.2);
     animation: pulse-gold 2s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
 }
 
-.quest-rewards-badge i {
-    font-size: 1.2em;
+.quest-rewards-badge::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+        circle at center,
+        transparent 40%,
+        rgba(255, 255, 255, 0.3) 100%
+    );
+    opacity: 0;
+    animation: shine-effect 3s ease-in-out infinite;
+}
+
+@keyframes shine-effect {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
 }
 
 @keyframes pulse-gold {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.9; }
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 8px rgba(251, 191, 36, 0.3);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 6px 12px rgba(251, 191, 36, 0.4);
+    }
+}
+
+.quest-rewards-badge i {
+    font-size: 1.3em;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
 }
 
 /* ==========================================================================
-   */
+   15. PLAYER QUEST VIEW - Enhanced Player Experience
+   ========================================================================== */
+.quest-image-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.quest-img {
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 3px solid var(--border-medium);
+    box-shadow: var(--shadow-md);
+}
+
+.quest-givers-player {
+    background: rgba(148, 163, 184, 0.05);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--cat-side);
+}
+
+.quest-givers-player strong {
+    color: var(--text-primary);
+}
+
+.quest-description {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.tasks-player-section strong,
+.quest-rewards-player strong,
+.quest-givers-player strong {
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-size: 0.85rem;
+}
+
+.quest-rewards-player,
+.quest-actions-player {
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    margin-top: var(--spacing-sm);
+}
+
+.quest-rewards-player strong {
+    display: inline;
+}
+
+/* Accept quest button */
+.btn-accept {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: 0.85em;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    transition: all var(--transition-base);
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-accept:hover {
+    background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+}
+
+.btn-accept:active {
+    transform: translateY(0);
+}
+
+/* ==========================================================================
+   16. ASSIGNEE BADGE - Modern Assignee Indicator
+   ========================================================================== */
+.quest-assignee {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.1));
+    border: 1px solid var(--status-in-progress);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+}
+
+.quest-assignee strong {
+    color: var(--status-in-progress);
+}
+
+/* ==========================================================================
+   17. EMPTY STATE - Modern Empty State Design
+   ========================================================================== */
+.empty-board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-board p {
+    font-size: 1rem;
+    padding: var(--spacing-lg);
+}
+
+/* ==========================================================================
+   18. SCROLLBAR STYLING - Modern Scrollbar Design
+   ========================================================================== */
+.quest-board-container::-webkit-scrollbar,
+.quest-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.quest-board-container::-webkit-scrollbar-track,
+.quest-list::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+    border-radius: var(--radius-md);
+}
+
+.quest-board-container::-webkit-scrollbar-thumb,
+.quest-list::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: var(--radius-md);
+    border: 2px solid var(--bg-darker);
+}
+
+.quest-board-container::-webkit-scrollbar-thumb:hover,
+.quest-list::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* ==========================================================================
+   19. RESPONSIVE ADJUSTMENTS - Mobile First Design
+   ========================================================================== */
+@media (max-width: 768px) {
+    .header-controls-row {
+        flex-wrap: wrap;
+    }
+
+    .quest-title-player {
+        font-size: 0.95rem;
+    }
+
+    .quest-preview-img {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+/* ==========================================================================
+   20. FOCUS STATES - Accessibility Enhancements
+   ========================================================================== */
+*:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(139, 126, 97, 0.2);
+}
+
+/* ==========================================================================
+   21. ANIMATIONS - Entrance & Interaction Animations
+   ========================================================================== */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ==========================================================================
+   END OF CSS - Simple Quest Board Modern UI/UX Style Sheet
+   ========================================================================== */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.quest-card {
+    animation: slideInUp 0.3s ease-out;
+}
+
+/* Staggered animations for quest list */
+.quest-list .quest-card:nth-child(1) { animation-delay: 0.05s; }
+.quest-list .quest-card:nth-child(2) { animation-delay: 0.1s; }
+.quest-list .quest-card:nth-child(3) { animation-delay: 0.15s; }
+.quest-list .quest-card:nth-child(4) { animation-delay: 0.2s; }
+.quest-list .quest-card:nth-child(5) { animation-delay: 0.25s; }
+
+/* ==========================================================================
+   END OF CSS - Simple Quest Board Modern UI/UX Style Sheet
+   ========================================================================== */
