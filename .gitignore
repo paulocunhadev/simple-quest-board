@@ -4,4 +4,6 @@ Thumbs.db
 .idea/
 *.log
 *.zip
-node_modules/
+node_modules/.vs/
+README_RELEASE.md
+UPLOAD_INSTRUCTIONS.md
