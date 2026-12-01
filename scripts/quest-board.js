@@ -155,6 +155,9 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             const completedTasksCount = tasks.filter(t => t.completed).length;
             const progressPercent = tasks.length > 0 ? Math.round((completedTasksCount / tasks.length) * 100) : 0;
 
+            // Check if this quest is collapsed
+            const isCollapsed = this.#collapsedQuests.includes(q.id);
+
             return {
                 ...q,
                 category,
@@ -162,6 +165,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 categoryIcon: catConfig.icon,
                 enrichedDescription,
                 rewards: rewardsList,
+                isCollapsed
                 contratants: contratantsList,
                 tasks,
                 completedTasksCount,

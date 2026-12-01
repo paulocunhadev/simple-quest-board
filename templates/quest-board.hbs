@@ -46,7 +46,10 @@
             </div>
 
             <div class="quest-header">
-                <div class="quest-header-inputs">
+                <!-- Quando colapsado, sempre mostrar visualização estilo player (título e status visíveis) -->
+                <div class="quest-header-player {{#if ../isGM}}{{#unless this.isCollapsed}}{{else}}quest-header-inputs{{/unless}}{{/if}}">
+                    {{#if ../isGM}}{{#unless this.isCollapsed}}
+                    <!-- Inputs do GM (normalmente visíveis) -->
                     <input type="text" class="quest-input title-input" data-field="title" value="{{this.title}}" placeholder="Título da Missão..." />
 
                     <select class="quest-select category-select" data-field="category">
@@ -60,29 +63,31 @@
                         <option value="in_progress" {{#if this.isInProgress}} selected{{/if}}>Em Andamento</option>
                         <option value="completed" {{#if this.isCompleted}} selected{{/if}}>Concluída</option>
                     </select>
+                    {{else}}
+                    <!-- Visualização estilo player (sempre visível, mesmo quando colapsado) -->
+                    <h3 class="quest-title-player">{{this.title}}</h3>
+                    <div class="quest-player-meta">
+                        <span class="category-tag category-{{this.category}}" style="{{#if ../isGM}}{{#unless this.isCollapsed}}display: none;{{/unless}}{{/if}}">
+                            <i class="{{this.categoryIcon}}"></i> {{this.categoryLabel}}
+                        </span>
+                        <span class="status-tag status-{{this.status}}" style="{{#if ../isGM}}{{#unless this.isCollapsed}}display: none;{{/unless}}{{/if}}">
+                            {{#if this.isAvailable}}Disponível{{/if}}
+                            {{#if this.isInProgress}}Em Andamento{{/if}}
+                            {{#if this.isCompleted}}Concluída{{/if}}
+                        </span>
+                    </div>
+                    {{/if}}
                 </div>
 
-                <div class="quest-header-actions">
+                <!-- Buttons de ação do GM (apenas visíveis quando expandido) -->
+                {{#if ../isGM}}
+                <div class="quest-header-actions {{#unless this.isCollapsed}}display-none{{/unless}}">
                     <button type="button" class="btn-share" data-action="shareQuest" data-id="{{this.id}}" title="Compartilhar no Chat" style="animation: slideInLeft 0.2s ease-out;">
                         <i class="fas fa-share-nodes"></i>
                     </button>
                     <button type="button" class="btn-delete" data-action="deleteQuest" data-id="{{this.id}}" title="Excluir" style="animation: slideInRight 0.2s ease-out;">
                         <i class="fas fa-trash"></i>
                     </button>
-                </div>
-            {{else}}
-                <div class="quest-header-player">
-                    <h3 class="quest-title-player">{{this.title}}</h3>
-                    <div class="quest-player-meta">
-                        <span class="category-tag category-{{this.category}}">
-                            <i class="{{this.categoryIcon}}"></i> {{this.categoryLabel}}
-                        </span>
-                        <span class="status-tag status-{{this.status}}">
-                            {{#if this.isAvailable}}Disponível{{/if}}
-                            {{#if this.isInProgress}}Em Andamento{{/if}}
-                            {{#if this.isCompleted}}Concluída{{/if}}
-                        </span>
-                    </div>
                 </div>
                 {{/if}}
             </div>
