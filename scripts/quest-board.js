@@ -120,6 +120,10 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     async _prepareContext(_options) {
+        // Restore persisted collapse state (setting registered in Hooks.once("init"))
+        const savedCollapsed = game.settings.get("simple-quest-board", "collapsedQuests");
+        this.#collapsedQuests = Array.isArray(savedCollapsed) ? [...savedCollapsed] : [];
+
         const rawQuests = game.settings.get("simple-quest-board", "quests") || [];
         const questsList = foundry.utils.deepClone(rawQuests);
 
@@ -165,7 +169,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 categoryIcon: catConfig.icon,
                 enrichedDescription,
                 rewards: rewardsList,
-                isCollapsed
+                isCollapsed,
                 contratants: contratantsList,
                 tasks,
                 completedTasksCount,
@@ -260,6 +264,9 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             // Template preenchido automaticamente
             newQuestTemplate = generateQuestFromTemplate(templateName);
         }
+
+        // BUGFIX: 'currentQuests' não era declarada neste escopo (ReferenceError ao criar missão)
+        const currentQuests = foundry.utils.deepClone(game.settings.get("simple-quest-board", "quests") || []);
 
         currentQuests.push({
             id: foundry.utils.randomID(),
@@ -808,6 +815,15 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 Hooks.once("init", () => {
     game.settings.register("simple-quest-board", "quests", {
         name: "Quest Board Data",
+        scope: "world",
+        config: false,
+        type: Array,
+        default: []
+    });
+
+    // BUGFIX: 'collapsedQuests' era lido/gravado mas nunca registrado -> não persistia entre sessões
+    game.settings.register("simple-quest-board", "collapsedQuests", {
+        name: "Collapsed Quest IDs",
         scope: "world",
         config: false,
         type: Array,

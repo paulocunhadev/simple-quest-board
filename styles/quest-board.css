@@ -29,9 +29,9 @@
     --bg-glass: rgba(255, 250, 240, 0.7);
     --bg-glass-hover: rgba(255, 250, 240, 0.9);
 
-    /* Text Colors */
-    --text-primary: #3A3228;
-    --text-secondary: #6B5D50;
+    /* Text Colors — invertidos para legibilidade sobre superfícies escuras (WCAG) */
+    --text-primary: #F5F1EB;   /* cream — corpo e títulos principais (~13:1 no escuro) */
+    --text-secondary: #B7AA9C; /* cinza quente — descrições e metadados (~6:1 no escuro) */
     --text-muted: #9A8F7E;
     --text-light: #F5F1EB;
 
@@ -96,6 +96,8 @@
    ========================================================================== */
 .header-controls-row {
     display: flex;
+    flex-wrap: wrap; /* degrada gracioso em janelas estreitas */
+    row-gap: var(--spacing-xs);
     gap: var(--spacing-sm);
     align-items: center;
     width: 100%;
@@ -229,7 +231,7 @@
     opacity: 1;
 }
 
-.quest-card.status-active::before {
+.quest-card.status-available::before {
     background: linear-gradient(90deg, var(--status-available), var(--primary-light));
 }
 
@@ -489,7 +491,7 @@
     letter-spacing: 0.5px;
 }
 
-.status-tag.status-active {
+.status-tag.status-available {
     background: linear-gradient(135deg, var(--status-available), #10B981);
     color: white;
     box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
@@ -505,6 +507,7 @@
     background: linear-gradient(135deg, var(--status-completed), #10B981);
     color: white;
     box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    filter: saturate(0.5) brightness(0.75); /* "concluído" = tom apagado, distinto do disponível */
 }
 
 /* ==========================================================================
@@ -752,6 +755,7 @@
     align-items: center;
     gap: var(--spacing-xs);
     background: linear-gradient(135deg, #F5F1EB 0%, #EAE4D9 100%);
+    color: #2B241C; /* tinta escura explícita — chip claro sobre card escuro */
     border: 1px solid var(--border-medium);
     padding: 3px 8px;
     border-radius: var(--radius-sm);
@@ -779,26 +783,7 @@
     padding: var(--spacing-xs);
 }
 
-.btn-distribute-rewards {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: 0.8em;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: var(--spacing-sm);
-    width: 100%;
-    transition: all var(--transition-base);
-    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
-}
 
-.btn-distribute-rewards:hover {
-    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(37, 99, 235, 0.4);
-}
 
 /* ==========================================================================
    12. MINI BUTTONS - Compact Action Buttons
@@ -965,96 +950,10 @@
     border-color: var(--primary-light);
 }
 
-/* Image picker modal overlay (hidden by default) */
-.image-picker-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
-.image-picker-overlay.active {
-    display: flex;
-    animation: fadeIn 0.3s ease-out;
-}
-
-.image-picker-content {
-    background: var(--bg-light);
-    border-radius: var(--radius-xl);
-    padding: var(--spacing-lg);
-    max-width: 800px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: var(--shadow-xl);
-}
-
-.image-picker-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--spacing-lg);
-}
-
-.image-picker-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.btn-close-picker {
-    background: transparent;
-    border: 1px solid var(--border-medium);
-    border-radius: var(--radius-sm);
-    padding: 6px 12px;
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    transition: all var(--transition-fast);
-}
-
-.btn-close-picker:hover {
-    background: rgba(139, 126, 97, 0.1);
-    border-color: var(--primary-light);
-    color: var(--text-primary);
-}
-
-.image-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: var(--spacing-sm);
-}
-
-.image-option {
-    width: 80px;
-    height: 80px;
-    object-fit: cover;
-    border-radius: var(--radius-md);
-    border: 2px solid var(--border-subtle);
-    cursor: pointer;
-    transition: all var(--transition-base);
-}
-
-.image-option:hover {
-    transform: scale(1.05);
-    border-color: var(--primary-light);
-    box-shadow: var(--shadow-md);
-}
-
-.image-option.selected {
-    border-color: var(--status-available);
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
-}
-
 /* ==========================================================================
    16. ASSIGNEE BADGE - Modern Assignee Indicator
    ========================================================================== */
+.quest-assignee {
     background: rgba(148, 163, 184, 0.05);
     padding: var(--spacing-sm);
     border-radius: var(--radius-md);
@@ -1315,9 +1214,6 @@ input:focus-visible {
 }
 
 /* Pulse animation for new quest cards */
-.quest-card[data-new="true"] {
-    animation: pulse-quest 1s ease-out;
-}
 
 @keyframes pulse-quest {
     0% { transform: scale(0.95); opacity: 0; }
@@ -1359,14 +1255,7 @@ input:focus-visible {
                 0 2px 8px rgba(139, 126, 97, 0.15);
 }
 
-/* Smooth scrollbar thumb animation */
-.quest-board-container::-webkit-scrollbar-thumb:vertical {
-    min-height: 45px;
-}
 
-.quest-board-container::-webkit-scrollbar-thumb:horizontal {
-    min-width: 45px;
-}
 
 /* Add visual feedback for drag operations */
 .giver-dropzone,
@@ -1417,6 +1306,8 @@ input:focus-visible {
 
 .quest-card.status-completed .quest-title-player {
     color: var(--status-completed);
+    text-decoration: line-through;
+    opacity: 0.75; /* sinal universal de "já feito" */
 }
 
 /* Smooth category tag transitions */
@@ -1449,14 +1340,12 @@ input:focus-visible {
 
 /* Button loading states */
 .btn-add[disabled],
-.btn-distribute-rewards[disabled],
 .btn-accept[disabled] {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 .btn-add[disabled]:hover,
-.btn-distribute-rewards[disabled]:hover,
 .btn-accept[disabled]:hover {
     transform: none;
 }
@@ -1472,15 +1361,7 @@ input:focus-visible {
     20%, 40%, 60%, 80% { transform: translateX(2px); }
 }
 
-/* ==========================================================================
-   END OF CSS - Simple Quest Board Modern UI/UX Style Sheet
-   ========================================================================== */
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
+/* Entrada dos cards — slideInUp (keyframe definido na seção de animações) */
 .quest-card {
     animation: slideInUp 0.3s ease-out;
 }
@@ -1491,6 +1372,27 @@ input:focus-visible {
 .quest-list .quest-card:nth-child(3) { animation-delay: 0.15s; }
 .quest-list .quest-card:nth-child(4) { animation-delay: 0.2s; }
 .quest-list .quest-card:nth-child(5) { animation-delay: 0.25s; }
+
+/* ==========================================================================
+   20. CONTAINER QUERIES — responsivas à LARGURA DA JANELA do Foundry
+   Media queries medem o viewport do navegador; container-type mede a janela
+   redimensionável da ApplicationV2 — o que de fato acontece no jogo.
+   ========================================================================== */
+.quest-board-container {
+    container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+    .search-box { flex: 1 1 100%; min-width: 0; }
+    .filter-select { flex: 1 1 calc(50% - var(--spacing-xs)); min-width: 90px; }
+    .quest-header { flex-wrap: wrap; row-gap: var(--spacing-xs); }
+}
+
+@container (max-width: 380px) {
+    .btn-add { width: 100%; justify-content: center; }
+    .filter-select { flex: 1 1 100%; }
+    .quest-card { padding: var(--spacing-xs) var(--spacing-sm); }
+}
 
 /* ==========================================================================
    END OF CSS - Simple Quest Board Modern UI/UX Style Sheet

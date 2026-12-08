@@ -2,7 +2,7 @@
 
 Um quadro de missões simples e editável para o Mestre (GM) e visível para jogadores no Foundry VTT.
 
-[![Versão](https://img.shields.io/badge/version-1.0.0--beta.2-blue)](https://github.com/paulocunhadev/releases/tag/v1.0.0-beta.2)
+[![Versão](https://img.shields.io/badge/version-1.0.0--beta.2-blue)](https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.2)
 [![Foundry VTT](https://img.shields.io/badge/Foundry-VTT%2014.x+-green)](https://foundryvtt.com/)
 [![Licença](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -30,14 +30,14 @@ A maneira mais fácil! O Foundry vai baixar automaticamente tudo o que precisa.
 1. No Foundry VTT: `Configurações → Módulos`
 2. Em **"Manifest URL"** insira:
    ```
-   https://github.com/paulocunhadev/releases/latest/download/module.json
+   https://github.com/paulocunhadev/simple-quest-board/releases/latest/download/module.json
    ```
 3. Clique em **"Carregar"**
 4. Reinicie o Foundry quando solicitado
 
 ### Método 2: Carregar Arquivo ZIP
 
-1. Baixe a release: https://github.com/paulocunhadev/releases/tag/v1.0.0-beta.2
+1. Baixe a release: https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.2
 2. Em "Assets", baixe `simple-quest-board.zip`
 3. No Foundry: `Configurações → Módulos → Carregar Módulo...`
 4. Selecione o ZIP e clique em "Abrir"
@@ -195,7 +195,7 @@ https://github.com/paulocunhadev/simple-quest-board
 
 ### Releases Page:
 ```
-https://github.com/paulocunhadev/releases/tag/v1.0.0-beta.2
+https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.2
 ```
 
 ---
