@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0-beta.7] - 2026-12-10
+
+Hotfix beta.7 — correções de interação e layout relatadas nos testes reais do beta.6:
+
+### 🐛 Correções
+- **Cards não clicáveis (interação bloqueada):** o pseudo-elemento decorativo `.quest-card:hover::after` (glow de hover com `inset: -4px`) cobria o card inteiro **sem** `pointer-events: none`. Máscaras CSS (`mask-composite`) afetam apenas a pintura, não o hit-testing — então o overlay interceptava todos os cliques e foces: inputs não recebiam clique/foco e os botões de ação (excluir, compartilhar etc.) nunca disparavam (o target do evento virava o próprio `.quest-card`, sem `data-action`, e a delegação do ApplicationV2 não encontrava nada). Adicionado `pointer-events: none` em todos os pseudo-elementos decorativos: `quest-card::before`, `quest-card:hover::after`, `progress-bar-fill::after` e `quest-rewards-badge::before`
+- **Janela cortando o layout das missões:** `.quest-list` tinha `max-height: 520px` fixa — header (~44px) + gaps + paddings somavam ~604px contra ~588px úteis na janela padrão de 620px, cortando o rodapé dos cards. Agora `.quest-board-container` usa `height: 100%` e `.quest-list` usa `flex: 1 1 auto; min-height: 0` (ocupa exatamente o espaço restante da janela, rolando internamente); como rede de segurança, `#simple-quest-board .window-content` recebeu `overflow-y: auto` (o Foundry v13+ não garante rolagem do wrapper da janela — issues #11186/#13699 do core)
+
+---
+
 ## [1.0.0-beta.6] - 2026-12-10
 
 Hotfix beta.6 — erros relatados em testes reais com Foundry VTT v14 (não capturados pela revisão estática do beta.5):

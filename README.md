@@ -1,25 +1,25 @@
-# 🎲 Simple Quest Board v1.0.0-beta.6
+# 🎲 Simple Quest Board v1.0.0-beta.7
 
 Um quadro de missões simples e editável para o Mestre (GM) e visível para jogadores no Foundry VTT.
 
-[![Versão](https://img.shields.io/badge/version-1.0.0--beta.6-blue)](https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.6)
+[![Versão](https://img.shields.io/badge/version-1.0.0--beta.7-blue)](https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.7)
 [![Foundry VTT](https://img.shields.io/badge/Foundry-VTT%2014.x+-green)](https://foundryvtt.com/)
 [![Licença](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
 
-## ✨ Destaques desta Versão (beta.6)
+## ✨ Destaques desta Versão (beta.7)
 
 | Item | Descrição |
 |------|-----------|
-| **Hotfix: quadro abre novamente** | Template com blocos Handlebars desbalanceados impedia a renderização do app — reestruturado com a flag `showGMInputs` |
-| **Hotfix: macro sem erro de compêndio travado** | Se o compêndio estiver bloqueado (`pack.locked`), a macro "Abrir Quadro de Missões" é criada no mundo como fallback; nenhum erro não tratado no console |
-| **Instalação corrigida** | Manifest URL versionada — instalação via Foundry funciona novamente (releases são prerelease) |
+| **Hotfix: cards clicáveis** | O overlay decorativo do hover cobria o card inteiro e interceptava todos os cliques/focuses (edição e exclusão impossibilitadas) — adicionado `pointer-events: none` nos pseudo-elementos decorativos |
+| **Hotfix: janela não corta o layout** | A lista de missões agora ocupa exatamente a altura disponível (com rolagem interna) em vez de estourar a janela padrão de 620px e cortar o rodapé dos cards |
 
 ### Versões anteriores
 
 | Versão | Destaques |
 |--------|-----------|
+| **beta.6** | Hotfix: template desbalanceado impedia a abertura do quadro (corrigido com a flag `showGMInputs`); macro "Abrir Quadro de Missões" criada no mundo como fallback quando o compêndio está travado |
 | **beta.5** | Correções da revisão completa: Expand/Collapse reescrito (sem race condition), segurança (secrets não vazam em chat, sockets filtram emissor), busca com debounce, Drag & Drop robusto, código morto removido |
 | **beta.4** | Alinhamento de release |
 | **beta.3** | Patch de layout e acessibilidade: contraste WCAG (13.6:1), container queries, ARIA, ~118 linhas de CSS morto removidas |
@@ -36,14 +36,14 @@ Um quadro de missões simples e editável para o Mestre (GM) e visível para jog
 1. No Foundry VTT: `Configurações → Módulos`
 2. Em **"Manifest URL"** insira:
    ```
-   https://github.com/paulocunhadev/simple-quest-board/releases/download/v1.0.0-beta.6/module.json
+   https://github.com/paulocunhadev/simple-quest-board/releases/download/v1.0.0-beta.7/module.json
    ```
 3. Clique em **"Carregar"** (ou "Install Module")
 4. Reinicie o Foundry quando solicitado
 
 ### Método 2: Carregar Arquivo ZIP
 
-1. Baixe a release: https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.6
+1. Baixe a release: https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.7
 2. Em "Assets", baixe `simple-quest-board.zip`
 3. No Foundry: `Configurações → Módulos → Carregar Módulo...`
 4. Selecione o ZIP e clique em "Abrir"
@@ -128,7 +128,7 @@ Este projeto é licenciado sob a MIT License.
 
 ---
 
-**Simple Quest Board v1.0.0-beta.6** - *"Simples, elegante e poderoso"* 🎲  
+**Simple Quest Board v1.0.0-beta.7** - *"Simples, elegante e poderoso"* 🎲  
 **Compatível com:** Foundry VTT v14.x+  
 **Namespace:** `simple-quest-board`
 

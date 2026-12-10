@@ -76,7 +76,10 @@
         #251F18 50%,
         #2B241C 100%);
     color: var(--text-primary);
-    min-height: 100%;
+    /* Preenche a altura da janela (quando o wrapper do Foundry tem altura
+       definida) para a lista rolar internamente em vez de ser cortada */
+    height: 100%;
+    min-height: 0;
     border-radius: var(--radius-lg);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
     font-family: inherit;
@@ -87,8 +90,19 @@
     flex-direction: column;
     gap: var(--spacing-md);
     overflow-y: auto;
-    max-height: 520px;
+    /* flex:1 + min-height:0 faz a lista ocupar exatamente o espaço restante
+       da janela (rolando internamente). O antigo max-height fixo de 520px
+       estourava a janela de 620px e cortava o rodapé dos cards */
+    flex: 1 1 auto;
+    min-height: 0;
     padding: var(--spacing-sm);
+}
+
+/* Rede de segurança: o Foundry v13+ não garante rolagem do wrapper da janela
+   (issues #11186/#13699 no repositório core) — se o quadro ainda assim
+   transbordar, permite rolar em vez de cortar o conteúdo */
+#simple-quest-board .window-content {
+    overflow-y: auto !important;
 }
 
 /* ==========================================================================
@@ -220,6 +234,7 @@
     background: var(--primary);
     opacity: 0;
     transition: opacity var(--transition-base);
+    pointer-events: none; /* decorativo — nunca deve interceptar cliques do card */
 }
 
 .quest-card:hover {
@@ -603,6 +618,7 @@
     );
     background-size: 20px 20px;
     animation: progress-shine 3s linear infinite;
+    pointer-events: none; /* brilho decorativo da progress bar */
 }
 
 @keyframes progress-shine {
@@ -895,6 +911,7 @@
     );
     opacity: 0;
     animation: shine-effect 3s ease-in-out infinite;
+    pointer-events: none; /* brilho 200% do badge — não pode bloquear elementos vizinhos */
 }
 
 @keyframes shine-effect {
@@ -1230,6 +1247,10 @@ input:focus-visible {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     opacity: 0.3;
+    /* CRÍTICO: o overlay cobre o card inteiro no hover; sem isto ele intercepta
+       todos os cliques/focuses (inputs, botões de ação) — o target vira o próprio
+       card e o ApplicationV2 não encontra data-action algum */
+    pointer-events: none;
 }
 
 /* Enhanced focus rings for accessibility */

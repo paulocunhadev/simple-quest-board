@@ -5,7 +5,7 @@
 **Simple Quest Board** is a Foundry VTT module (v14.x+) that provides an editable quest board for Game Masters (GMs), visible to players. It features socket-based GM→Player notifications, drag & drop support, and a modern RPG-themed UI design system with WCAG-adjusted contrast.
 
 **Module ID:** `simple-quest-board`  
-**Version:** 1.0.0-beta.6  
+**Version:** 1.0.0-beta.7  
 **License:** MIT
 
 ---
@@ -199,6 +199,10 @@ Payloads:
 
 There is **no `.glass-panel` class** — glass effects use the `--bg-glass` tokens directly.
 
+⚠️ **Decorative pseudo-elements require `pointer-events: none`:** the `.quest-card` overlays (`::before` stripe, `:hover::after` glow) cover the entire card — without it they intercept every click/focus on inputs and buttons (CSS masks affect painting only, NOT hit-testing). This broke all card interaction in beta.6 testing; fixed in beta.7.
+
+⚠️ **The quest list must never have a fixed `max-height`:** `.quest-board-container` uses `height: 100%` and `.quest-list` uses `flex: 1 1 auto; min-height: 0` (internal scrolling), so content always fits the window. The old fixed `max-height: 520px` overflowed the default 620px window and clipped card bottoms (fixed in beta.7).
+
 ### Collapse mechanics
 
 `quest-board.hbs` renders `is-collapsed` on `.quest-card` when `this.isCollapsed`; CSS (`.quest-card.is-collapsed ...`) hides `.quest-body`, `.quest-header-inputs`, `.quest-header-actions` and shrinks padding. The wrapper carrying editable GM inputs only gets `quest-header-inputs` when `showGMInputs` (GM **and** not collapsed). ⚠️ The GM-only chrome block (`{{#if ../isGM}}` for the collapse button + drag handle) must be closed **before** `.quest-header` opens — an unclosed block here silently breaks the whole template ("unless doesn't match if" / mismatched `{{else}}`).
@@ -301,6 +305,6 @@ The "Abrir Quadro de Missões" macro is auto-created in the `quest-board-macros`
 
 ---
 
-**Simple Quest Board v1.0.0-beta.6** — *"Simples, elegante e poderoso"* 🎲  
+**Simple Quest Board v1.0.0-beta.7** — *"Simples, elegante e poderoso"* 🎲  
 **Compatible com:** Foundry VTT v14.x+  
 **Developer:** Paulo Brancalhão Cunha
