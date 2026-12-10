@@ -71,7 +71,9 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     #currentCategoryFilter = "all";
     #searchQuery = "";
     #draggedCardId = null;
-    #collapsedQuests = []; // IDs de quests colapsadas
+    #collapsedQuests = []; // IDs de quests colapsadas (normalizados como string)
+    #searchDebounce = null; // Timer de debounce da busca
+    #pendingSearchFocus = false; // Restaurar foco do campo de busca após re-render
 
     static DEFAULT_OPTIONS = {
         id: "simple-quest-board",
@@ -94,8 +96,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             addContratant: QuestBoardApp.#onAddContratant,
             removeContratant: QuestBoardApp.#onRemoveContratant,
             addTask: QuestBoardApp.#onAddTask,
-            removeTask: QuestBoardApp.#onRemoveTask,
-            distributeRewards: QuestBoardApp.#onDistributeRewards
+            removeTask: QuestBoardApp.#onRemoveTask
         }
     };
 
@@ -122,7 +123,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
     async _prepareContext(_options) {
         // Restore persisted collapse state (setting registered in Hooks.once("init"))
         const savedCollapsed = game.settings.get("simple-quest-board", "collapsedQuests");
-        this.#collapsedQuests = Array.isArray(savedCollapsed) ? [...savedCollapsed] : [];
+        this.#collapsedQuests = Array.isArray(savedCollapsed) ? savedCollapsed.map(String) : [];
 
         const rawQuests = game.settings.get("simple-quest-board", "quests") || [];
         const questsList = foundry.utils.deepClone(rawQuests);
@@ -159,8 +160,8 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             const completedTasksCount = tasks.filter(t => t.completed).length;
             const progressPercent = tasks.length > 0 ? Math.round((completedTasksCount / tasks.length) * 100) : 0;
 
-            // Check if this quest is collapsed
-            const isCollapsed = this.#collapsedQuests.includes(q.id);
+            // Check if this quest is collapsed (IDs normalizados como string)
+            const isCollapsed = this.#collapsedQuests.includes(String(q.id));
 
             return {
                 ...q,
@@ -231,8 +232,8 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
         await this.saveStateFromDOM();
 
         // Nova implementação com escolha de template rápido (Feature 1.4)
-        const templateChoice = await Dialog.prompt({
-            title: "Criar Nova Missão",
+        const templateChoice = await foundry.applications.api.DialogV2.prompt({
+            window: { title: "Criar Nova Missão" },
             content: `
                 <form class="flexcol" style="gap: 10px; padding: 8px;">
                     <div style="display: flex; gap: 10px; align-items: center;">
@@ -454,39 +455,6 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
         await game.settings.set("simple-quest-board", "quests", updated);
     }
 
-    static async #onDistributeRewards(event, target) {
-        if (!game.user.isGM) return;
-        const questId = target.dataset.id;
-        const currentQuests = game.settings.get("simple-quest-board", "quests") || [];
-        const quest = currentQuests.find(q => String(q.id) === String(questId));
-        if (!quest) return;
-
-        const actor = game.actors.find(a => a.name === quest.acceptedBy) || game.user.character;
-        if (!actor) {
-            ui.notifications.warn("Nenhum ator correspondente foi encontrado para entregar as recompensas.");
-            return;
-        }
-
-        const itemRewards = (quest.rewards || []).filter(r => r.uuid);
-        if (itemRewards.length === 0) {
-            ui.notifications.info("Esta missão não tem itens do Foundry vinculados para transferência automática.");
-            return;
-        }
-
-        const itemsToCreate = [];
-        for (const r of itemRewards) {
-            const doc = await fromUuid(r.uuid);
-            if (doc && doc.documentName === "Item") {
-                itemsToCreate.push(doc.toObject());
-            }
-        }
-
-        if (itemsToCreate.length) {
-            await actor.createEmbeddedDocuments("Item", itemsToCreate);
-            ui.notifications.info(`Recompensas entregues com sucesso para ${actor.name}!`);
-        }
-    }
-
     static async #onPickImage(event, target) {
         if (!game.user.isGM) return;
         const questId = target.dataset.id || target.closest(".quest-card")?.dataset.id;
@@ -507,6 +475,8 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     static async #onShareQuest(event, target) {
         if (!game.user.isGM) return;
+        // Salva edições pendentes no DOM antes de compartilhar (evita compartilhar estado stale)
+        await this.saveStateFromDOM();
         const questId = target.dataset.id || target.closest(".quest-card")?.dataset.id;
         const currentQuests = game.settings.get("simple-quest-board", "quests") || [];
         const quest = currentQuests.find(q => String(q.id) === String(questId));
@@ -517,9 +487,11 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // --- Notificações In-Game (Feature 1.1) ---
     static async _onGMNotify(quest, updatedBy, changes = []) {
+        // secrets: false — este conteúdo é enviado para o chat de TODOS os players;
+        // texto secreto do GM nunca deve vazar em notificações broadcast
         const enrichedDescription = await TextEditor.enrichHTML(quest.description || "", {
             async: true,
-            secrets: game.user.isGM
+            secrets: false
         });
 
         const catConfig = QUEST_CATEGORIES[quest.category || "side"] || QUEST_CATEGORIES.side;
@@ -562,6 +534,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             ui.notifications.info("Aceitando missão...");
             game.socket.emit("module.simple-quest-board", {
                 action: "requestUpdateStatus",
+                userId: game.user.id,
                 questId: questId,
                 newStatus: newStatus,
                 acceptedBy: acceptedBy
@@ -591,6 +564,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 // Notificar players conectados
                 game.socket.emit("module.simple-quest-board", {
                     action: "notifyManualUpdate",
+                    userId: game.user.id,
                     quest: updatedQuest,
                     updatedBy: game.user.name,
                     changes: ["Status alterado para: Aceita"]
@@ -600,6 +574,7 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 QuestBoardApp.postChatNotification(updatedQuest, "🎉 Missão Concluída!");
                 game.socket.emit("module.simple-quest-board", {
                     action: "notifyManualUpdate",
+                    userId: game.user.id,
                     quest: updatedQuest,
                     updatedBy: game.user.name,
                     changes: ["Status alterado para: Concluída"]
@@ -650,7 +625,9 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (searchInput) {
             searchInput.addEventListener("input", (e) => {
                 this.#searchQuery = e.target.value;
-                this.render({ force: true });
+                this.#pendingSearchFocus = true;
+                clearTimeout(this.#searchDebounce);
+                this.#searchDebounce = setTimeout(() => this.render({ force: true }), 200);
             });
         }
 
@@ -670,6 +647,17 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             });
         }
 
+        // Restaura o foco e o cursor do campo de busca após re-render (debounce)
+        if (this.#pendingSearchFocus) {
+            this.#pendingSearchFocus = false;
+            const input = this.element.querySelector(".search-input");
+            if (input) {
+                input.focus();
+                const pos = input.value.length;
+                try { input.setSelectionRange(pos, pos); } catch (err) { /* tipo de input sem seleção */ }
+            }
+        }
+
         // Restante do _onRender apenas para GMs
         if (!game.user.isGM) return;
 
@@ -687,44 +675,27 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
             });
         });
 
-        // Collapse/Expand Quests
+        // Collapse/Expand Quests — o estado vem de settings (#collapsedQuests normalizado como string);
+        // o hook updateSetting dispara o re-render e o template aplica a classe is-collapsed.
+        // Sem manipulação manual de classes (elimina race condition com o re-render assíncrono).
         this.element.querySelectorAll(".btn-collapse-expand").forEach(btn => {
             btn.addEventListener("click", async (e) => {
                 e.preventDefault();
-                const questId = btn.dataset.id || btn.closest(".quest-card")?.dataset.id;
+                const questId = String(btn.dataset.id || btn.closest(".quest-card")?.dataset.id || "");
+                if (!questId) return;
 
                 await this.saveStateFromDOM();
 
-                // Toggle na UI
-                const card = document.querySelector(`.quest-card[data-id="${questId}"]`);
-                const wasCollapsed = card.classList.contains("is-collapsed");
-
-                if (wasCollapsed) {
-                    card.classList.remove("is-collapsed");
-                    this.#collapsedQuests = this.#collapsedQuests.filter(id => id !== questId);
-                } else {
-                    card.classList.add("is-collapsed");
-                    this.#collapsedQuests.push(questId);
-                }
+                // Set evita duplicados no array persistido
+                const collapsed = new Set(this.#collapsedQuests.map(String));
+                if (collapsed.has(questId)) collapsed.delete(questId);
+                else collapsed.add(questId);
+                this.#collapsedQuests = [...collapsed];
 
                 await game.settings.set("simple-quest-board", "collapsedQuests", this.#collapsedQuests);
             });
         });
 
-        // Load collapsed quests from settings
-        const savedCollapsed = game.settings.get("simple-quest-board", "collapsedQuests") || [];
-        if (savedCollapsed.length > 0 && game.user.isGM) {
-            const currentQuests = foundry.utils.deepClone(game.settings.get("simple-quest-board", "quests") || []);
-            currentQuests.forEach(q => {
-                if (savedCollapsed.includes(q.id)) {
-                    const card = document.querySelector(`.quest-card[data-id="${q.id}"]`);
-                    if (card) card.classList.add("is-collapsed");
-                }
-            });
-        }
-
-        // Restante do _onRender apenas para GMs
-        if (!game.user.isGM) return;
         this.element.querySelectorAll(".reward-dropzone").forEach(dropzone => {
             dropzone.addEventListener("dragover", e => e.preventDefault());
             dropzone.addEventListener("drop", async (e) => {
@@ -777,15 +748,25 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
         this.element.querySelectorAll(".quest-card").forEach(card => {
             card.addEventListener("dragstart", (e) => {
-                // Don't drag collapsed cards
-                if (card.classList.contains("is-collapsed")) return;
+                // Cards colapsados não podem ser arrastados — cancela o drag explicitamente
+                if (card.classList.contains("is-collapsed")) {
+                    e.preventDefault();
+                    return;
+                }
 
                 const questId = card.dataset.id;
                 this.#draggedCardId = questId;
                 e.dataTransfer.effectAllowed = "move";
             });
 
+            card.addEventListener("dragend", () => {
+                // Limpa o estado de drag em qualquer finalização (inclusive drop inválido)
+                this.#draggedCardId = null;
+            });
+
             card.addEventListener("dragover", (e) => {
+                // Só aceita drop quando há um card do quadro sendo arrastado
+                if (!this.#draggedCardId) return;
                 e.preventDefault();
                 e.dataTransfer.dropEffect = "move";
             });
@@ -835,6 +816,8 @@ Hooks.once("init", () => {
     // Escuta do GM para solicitações via Socket (inclui notificações)
     game.socket.on("module.simple-quest-board", async (data) => {
         if (!game.user.isGM) return;
+        // Ignora mensagens originadas por este mesmo cliente (evita duplicação/spoofing entre GMs)
+        if (data.userId === game.user.id) return;
 
         if (data.action === "requestUpdateStatus") {
             await QuestBoardApp.updateQuestStatus(data.questId, data.newStatus, data.acceptedBy);
@@ -850,7 +833,9 @@ Hooks.once("init", () => {
 // A chave exata de Setting passada no V12 costuma ser apenas "quests", e verificamos o namespace para evitar conflitos
 Hooks.on("updateSetting", (setting) => {
     const key = setting.key || setting.id || "";
-    if (key.includes("simple-quest-board.quests") || key === "quests") {
+    const isQuestKey = key.includes("simple-quest-board.quests") || key === "quests";
+    const isCollapsedKey = key.includes("simple-quest-board.collapsedQuests") || key === "collapsedQuests";
+    if (isQuestKey || isCollapsedKey) {
         QuestBoardApp.refreshAll();
     }
 });

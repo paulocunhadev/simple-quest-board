@@ -31,12 +31,12 @@
 
     <div class="quest-list">
         {{#each quests}}
-        <div class="quest-card category-{{this.category}} status-{{this.status}}"
+        <div class="quest-card category-{{this.category}} status-{{this.status}}{{#if this.isCollapsed}} is-collapsed{{/if}}"
              data-id="{{this.id}}"
              draggable="{{#if ../isGM}}true{{else}}false{{/if}}">
             {{#if ../isGM}}
             <!-- Botão de Expandir/Colapsar -->
-            <button type="button" class="btn-collapse-expand" data-action="toggleQuestExpand" data-id="{{this.id}}" aria-expanded="{{#if this.isCollapsed}}false{{else}}true{{/if}}" aria-label="{{#if this.isCollapsed}}Expandir missão{{else}}Recolher missao{{/if}}" title="{{#if this.isCollapsed}}Expandir missão{{else}}Ocultar detalhes da missão{{/if}}">
+            <button type="button" class="btn-collapse-expand" data-action="toggleQuestExpand" data-id="{{this.id}}" aria-expanded="{{#if this.isCollapsed}}false{{else}}true{{/if}}" aria-label="{{#if this.isCollapsed}}Expandir missão{{else}}Recolher missão{{/if}}" title="{{#if this.isCollapsed}}Expandir missão{{else}}Ocultar detalhes da missão{{/if}}">
                 <i class="fas fa-plus"></i>
             </button>
 
@@ -47,7 +47,7 @@
 
             <div class="quest-header">
                 <!-- Quando colapsado, sempre mostrar visualização estilo player (título e status visíveis) -->
-                <div class="quest-header-player {{#if ../isGM}}{{#unless this.isCollapsed}}{{else}}quest-header-inputs{{/unless}}{{/if}}">
+                <div class="quest-header-player {{#if ../isGM}}{{#unless this.isCollapsed}}quest-header-inputs{{/unless}}{{/if}}">
                     {{#if ../isGM}}{{#unless this.isCollapsed}}
                     <!-- Inputs do GM (normalmente visíveis) -->
                     <input type="text" class="quest-input title-input" data-field="title" value="{{this.title}}" placeholder="Título da Missão..." />
