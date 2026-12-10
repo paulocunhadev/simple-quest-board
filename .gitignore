@@ -1,9 +1,8 @@
 .DS_Store
 Thumbs.db
+.vs/
 .vscode/
 .idea/
 *.log
 *.zip
-node_modules/.vs/
-README_RELEASE.md
-UPLOAD_INSTRUCTIONS.md
+node_modules/
