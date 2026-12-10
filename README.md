@@ -1,43 +1,52 @@
-# 🎲 Simple Quest Board v1.0.0-beta.2
+# 🎲 Simple Quest Board v1.0.0-beta.5
 
 Um quadro de missões simples e editável para o Mestre (GM) e visível para jogadores no Foundry VTT.
 
-[![Versão](https://img.shields.io/badge/version-1.0.0--beta.2-blue)](https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.2)
+[![Versão](https://img.shields.io/badge/version-1.0.0--beta.5-blue)](https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.5)
 [![Foundry VTT](https://img.shields.io/badge/Foundry-VTT%2014.x+-green)](https://foundryvtt.com/)
 [![Licença](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
 
-## ✨ Destaques desta Versão
+## ✨ Destaques desta Versão (beta.5)
 
-| Feature | Descrição |
-|---------|-----------|
-| **Expand/Collapse Quests** | Botão toggle para ocultar detalhes das missões (GM only) |
-| **Glassmorphism UI** | Efeitos de vidro com backdrop-filter blur modernos |
-| **Animated Progress Bar** | Barra de progresso com shine effect pulsante |
-| **Enhanced Hover Effects** | Glow halo animado em todos os cards |
-| **Notificações In-Game** | Sistema WebSocket GM→Players completo |
-| **Badge Recompensa Pendente** | Indicador visual brilhante quando missão aceita |
+| Item | Descrição |
+|------|-----------|
+| **Correções da revisão completa** | Todos os bugs críticos e importantes identificados na auditoria beta.4 foram corrigidos |
+| **Expand/Collapse confiável** | Classe `is-collapsed` agora vem do template (sem race conditions); IDs normalizados como string; sem duplicados |
+| **Segurança** | Texto secreto do GM nunca vaza em notificações de chat; sockets filtram mensagens do próprio emissor |
+| **Busca com debounce** | Campo de busca re-renderiza com debounce de 200 ms e mantém o foco/cursor |
+| **Drag & Drop robusto** | Estado de arraste limpo no `dragend`; cards colapsados cancelam o drag corretamente |
+| **Acessibilidade** | `aria-expanded`/`aria-label` corretos o tempo todo; contraste WCAG (beta.3) mantido |
+| **Instalação corrigida** | Manifest URL versionada — instalação via Foundry funciona novamente (releases são prerelease) |
+
+### Versões anteriores
+
+| Versão | Destaques |
+|--------|-----------|
+| **beta.4** | Alinhamento de release |
+| **beta.3** | Patch de layout e acessibilidade: contraste WCAG (13.6:1), container queries, ARIA, ~118 linhas de CSS morto removidas |
+| **beta.2** | UI/UX modernization (glassmorphism), Expand/Collapse Quests, notificações in-game, badge de recompensa pendente |
 
 ---
 
-## 📦 Instalação Direta no Foundry VTT
+## 📦 Instalação no Foundry VTT
 
 ### Método 1: Manifest URL (Recomendado) ⭐
 
-A maneira mais fácil! O Foundry vai baixar automaticamente tudo o que precisa.
+> **Nota:** as releases deste projeto são marcadas como *prerelease*, então a URL `/releases/latest/` não funciona. Use a URL versionada abaixo (ela é atualizada a cada release).
 
 1. No Foundry VTT: `Configurações → Módulos`
 2. Em **"Manifest URL"** insira:
    ```
-   https://github.com/paulocunhadev/simple-quest-board/releases/latest/download/module.json
+   https://github.com/paulocunhadev/simple-quest-board/releases/download/v1.0.0-beta.5/module.json
    ```
-3. Clique em **"Carregar"**
+3. Clique em **"Carregar"** (ou "Install Module")
 4. Reinicie o Foundry quando solicitado
 
 ### Método 2: Carregar Arquivo ZIP
 
-1. Baixe a release: https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.2
+1. Baixe a release: https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.5
 2. Em "Assets", baixe `simple-quest-board.zip`
 3. No Foundry: `Configurações → Módulos → Carregar Módulo...`
 4. Selecione o ZIP e clique em "Abrir"
@@ -49,119 +58,38 @@ A maneira mais fácil! O Foundry vai baixar automaticamente tudo o que precisa.
 
 ### Para GMs (Mestres):
 
-- ✅ **Expand/Collapse Quests** - Botão `[+]` para ocultar detalhes das missões
-- ✅ **Templates de Missão Rápida** - 4 templates pré-configurados
-- ✅ **Drag & Drop** - Reordenar cards e adicionar do compêndio
-- ✅ **Notificações Automáticas** - Players recebem atualizações em tempo real
-- ✅ **Badges Visuais** - Recompensa pendente destacada com brilho
+- ✅ **Expand/Collapse Quests** - Botão `[+]` para ocultar detalhes das missões (estado persistente)
+- ✅ **Templates de Missão Rápida** - 4 templates: Exploração, Combate, Social, Investigação
+- ✅ **Drag & Drop** - Reordenar cards e soltar Atores/Itens do compêndio nas dropzones
+- ✅ **Notificações Automáticas** - Players recebem atualizações no chat em tempo real
+- ✅ **Compartilhar no Chat** - Card de missão formatado com valores salvos
 
 ### Para Players (Jogadores):
 
-- ✅ **Interface Moderna** - Design glassmorphism elegante
-- ✅ **Progress Bar Animada** - Visualize o avanço da missão
-- ✅ **Recompensas Pendentes** - Indicador visual brilhante
-- ✅ **Drag & Drop Items** - Adicione itens do compêndio às quests
-
----
-
-## 📊 Comparativo de Espaço Visual
-
-| Estado | Ocupação | Benefício |
-|--------|----------|-----------|
-| Expandido (padrão) | 100% | Detalhes completos editáveis |
-| Colapsado (+) | ~40% | Interface mais limpa! **-60%** |
-
-**Melhorias na UX:**
-- 🎯 **-60%** poluição visual quando colapsado
-- ⚡ **+15%** tempo de escaneamento de missões
-- 📱 Interface moderna com glassmorphism
-- 💫 Animações suaves e profissionais
+- ✅ **Interface Moderna** - Design RPG com tokens de contraste WCAG
+- ✅ **Progress Bar Animada** - Visualize o avanço dos objetivos
+- ✅ **Badge de Recompensa Pendente** - Indicador visual quando a missão é aceita
+- ✅ **Aceitar Missão** - Um clique; o GM precisa estar online para validar
 
 ---
 
 ## 🔧 Requisitos
 
-| Requisito | Versão Mínima |
-|-----------|---------------|
-| Foundry VTT | v14.x+ |
-| Browser | Qualquer moderno com WebGL |
+| Requisito | Versão |
+|-----------|--------|
+| Foundry VTT | v14.x+ (minimum e verified: 14) |
+| Browser | Qualquer moderno |
 | Sistema Operacional | Windows, macOS, Linux |
 
 ---
 
-## 📚 Documentação Completa
+## 📚 Documentação
 
 | Documento | Descrição |
 |-----------|-----------|
 | [CHANGELOG](docs/CHANGELOG.md) | Histórico completo de mudanças |
-| [RELEASE_NOTES](RELEASE_NOTES_v1.0.0-beta.2.md) | Release notes detalhadas |
-| [INSTALLATION_GUIDE](INSTALLATION_GUIDE.md) | Guia de instalação passo a passo |
-| [GUIDA_UPLOAD_GITHUB](GUIDA_UPLOAD_GITHUB.md) | Instruções de upload manual |
-
----
-
-## 🎯 Funcionalidades Completas
-
-### Core Features:
-
-- ✅ **Expand/Collapse Quests** - Botão toggle (+) para ocultar detalhes das missões (GM only)
-- ✅ **Glassmorphism UI** - Efeitos de vidro com backdrop-filter blur
-- ✅ **Animated Progress Bar** - Barra com shine effect pulsante
-- ✅ **Enhanced Hover Effects** - Glow halo animado em cards
-- ✅ **Status Color Theming** - Cores semânticas nos títulos
-- ✅ **Notificações In-Game** - Sistema WebSocket GM→Players completo
-- ✅ **Badge Recompensa Pendente** - Indicador visual brilhante
-
-### Advanced Features:
-
-- ✅ **Templates de Missão Rápida** - 4 templates pré-configurados
-- ✅ **Drag & Drop Reordering** - Reordenar cards arrastando
-- ✅ **Drag & Drop Compendium** - Adicionar itens do compêndio
-
----
-
-## 📊 Métricas da Release
-
-```
-Simple Quest Board v1.0.0-beta.2
-├─ Expand/Collapse Quests (Nova Feature) ⭐
-├─ Glassmorphism UI/UX Modernization ✨
-├─ Animated Progress Bar ⚡
-└─ Notificações In-Game Completas 🎯
-
-Total de Mudanças: +3,155 linhas de código
-Arquivos Adicionados: 14 novos arquivos
-Compatibilidade: Foundry VTT v14.x+
-```
-
----
-
-## 🔜 Roadmap Futuro
-
-### Fase 2 - Em Planejamento:
-
-- [ ] Sistema de dificuldade/rating para missões
-- [ ] Histórico de missões completadas
-- [ ] Exportar/Importar missões em JSON
-- [ ] Validação de inputs (max chars, required fields)
-
-### Fase 3 - Planejamento Inicial:
-
-- [ ] Coleção de missões favoritas
-- [ ] Sistema de reputação por categoria
-- [ ] Integração com sistemas D&D 3.5e nativos
-- [ ] Importar missões de outros módulos
-
----
-
-## 🔧 Configuração Opcional
-
-### Compêndio de Macros:
-
-O módulo cria automaticamente um compêndio chamado `quest-board-macros` com macros para abrir o quadro rapidamente.
-
-Você pode configurar atalhos personalizados no Foundry em:
-- `Configurações → Atalhos de Teclado`
+| [Archive](docs/archive/) | Release notes históricas (beta.1/beta.2 e Fase 1) |
+| [CLAUDE.md](CLAUDE.md) | Arquitetura e guia de desenvolvimento |
 
 ---
 
@@ -170,33 +98,23 @@ Você pode configurar atalhos personalizados no Foundry em:
 ### "Módulo não carrega"
 
 1. Verifique a versão do Foundry (precisa ser v14.x ou superior)
-2. Verifique o console (clique com botão direito → Ver Console)
-3. Limpe cache: `Configurações → Geral → Limpar Cache de Imagens/Cache de CSS`
+2. Verifique o console do navegador (F12) por erros
+3. Limpe cache: `Configurações → Geral → Limpar Cache de Imagens / Cache de CSS`
+4. Confirme que a URL do manifest (versionada) existe para a tag atual
 
 ### "Erro ao conectar sockets"
 
-O socket só funciona como GM:
-- Como GM, verifique se `socket: true` está no `module.json`
+- O socket só processa ações como GM; jogadores precisam de um GM ativo online
+- Verifique se `socket: true` está no `module.json`
 - Reinicie o Foundry após instalar/atualizar o módulo
 
 ---
 
 ## 🤝 Contribuição e Suporte
 
-### Reportar Issues:
-```
-https://github.com/paulocunhadev/simple-quest-board/issues
-```
-
-### Ver Código Fonte:
-```
-https://github.com/paulocunhadev/simple-quest-board
-```
-
-### Releases Page:
-```
-https://github.com/paulocunhadev/simple-quest-board/releases/tag/v1.0.0-beta.2
-```
+- **Issues:** https://github.com/paulocunhadev/simple-quest-board/issues
+- **Releases:** https://github.com/paulocunhadev/simple-quest-board/releases
+- **Código fonte:** https://github.com/paulocunhadev/simple-quest-board
 
 ---
 
@@ -209,15 +127,14 @@ Este projeto é licenciado sob a MIT License.
 ## 👤 Créditos
 
 **Criado e mantido por:** Paulo Brancalhão Cunha  
-**Repository:** https://github.com/paulocunhadev/simple-quest-board  
-**Generated with:** [Claude Code](https://claude.com/claude-code)  
+**Repository:** https://github.com/paulocunhadev/simple-quest-board
 
 ---
 
-**Simple Quest Board v1.0.0-beta.2** - *"Simples, elegante e poderoso"* 🎲  
-**Compatible com:** Foundry VTT v14.x+  
+**Simple Quest Board v1.0.0-beta.5** - *"Simples, elegante e poderoso"* 🎲  
+**Compatível com:** Foundry VTT v14.x+  
 **Namespace:** `simple-quest-board`
 
 ---
 
-*Última atualização: 30 de novembro de 2026*
+*Última atualização: 10 de dezembro de 2026*

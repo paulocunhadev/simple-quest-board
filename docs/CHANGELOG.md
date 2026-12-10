@@ -2,75 +2,96 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0-beta.5] - 2026-12-10
+
+Release de correções: aplica todos os itens da revisão completa do projeto (auditoria beta.4).
+
+### 🐛 Correções Críticas
+- **Expand/Collapse reescrito:** a classe `is-collapsed` agora é renderizada pelo template a partir de `isCollapsed` no contexto (elimina race condition entre manipulação manual de classes e re-render assíncrono do `updateSetting` hook)
+- **Lógica invertida corrigida:** a classe `quest-header-inputs` só era aplicada quando o card estava *colapsado* (branch `{{else}}` incorreta) — corrigida para aplicar apenas quando expandido
+- **IDs normalizados como string** em todas as comparações de colapso (`String(q.id)` / `.map(String)`) — corrige falha de igualdade estrita quando IDs são números
+- **Deduplicação** do array `collapsedQuests` via `Set` (IDs não podem mais se duplicar)
+- **Hook `updateSetting`** agora também re-renderiza o quadro quando `collapsedQuests` muda
+
+### 🔒 Segurança
+- **Vazamento de segredos corrigido:** `_onGMNotify()` usava `secrets: game.user.isGM` ao enriquecer a descrição enviada para o chat de *todos* os players — agora sempre `secrets: false`
+- **Sockets:** emissões incluem `userId: game.user.id` e o handler GM ignora mensagens originadas pelo próprio cliente (evita duplicação e spoofing entre GMs)
+
+### ⚡ Melhorias
+- **Busca com debounce (200 ms)** + restauração de foco e cursor após re-render (antes: re-render a cada tecla perdia o foco do campo)
+- **Drag & Drop:** listener `dragend` limpa o estado de arraste; `dragover` só aceita drop com card do quadro em movimento; cards colapsados cancelam o drag com `preventDefault()`
+- **#onShareQuest** salva edições pendentes no DOM antes de compartilhar (evita compartilhar estado stale)
+- **#onAddQuest** migrado de `Dialog.prompt` (legado) para `DialogV2.prompt`
+
+### 🧹 Limpeza
+- **Código morto removido:** ação `distributeRewards` (sem botão no template) e handler `#onDistributeRewards`; ~40 linhas de CSS `.drag-over` (nunca ativado por JS)
+- **Chat cards:** selectores CSS corrigidos (`.simple-quest-board.chat-card` / `.simple-quest-notification.chat-card` — o seletor antigo nunca casava com nenhum template) e classe `quest-card` removida das raízes dos templates de chat (estilos do quadro não vazam mais para o chat)
+- **Acessibilidade:** typo "Recolher missao" → "Recolher missão"; `aria-expanded`/`aria-label` sempre corretos (renderização dirigida por template)
+- **Guards de GM** verificados em todos os handlers de remoção (contratantes/objetivos/recompensas)
+
+### 📦 Release Engineering
+- `module.json`: manifest e download agora apontam para URLs **versionadas** (`/releases/download/v1.0.0-beta.5/...`) — corrige o 404 do `/releases/latest/` (todas as releases são prerelease)
+- Documentação sincronizada: README, CLAUDE.md e CHANGELOG atualizados; arquivos obsoletos de release (beta.1/beta.2) movidos para `docs/archive/`; `.vs/` removido do controle de versão e `.gitignore` corrigido
+
+---
+
+## [1.0.0-beta.4] - 2026-12-08
+
+### 🔧 Release
+- Alinhamento de versão no `module.json` para publicação da release beta.4
+- Documentação de release corrigida (arquivos de status antigos)
+
+---
+
+## [1.0.0-beta.3] - 2026-12-08
+
+### 🎨 Patch de Layout e Acessibilidade
+- **Contraste WCAG:** tokens de texto invertidos para legibilidade sobre superfícies escuras (razões ~13.6:1 e ~6.7:1)
+- **Status ativos:** `status-available` reativado (seletores mortos `status-active` corrigidos); concluído desaturado com título riscado
+- **Container queries:** layouts agora respondem à largura da janela do Foundry (não ao viewport); header com `flex-wrap`
+- **ARIA:** `aria-expanded`/`aria-label` no botão de colapsar, `aria-label` na busca; classe `display-none` invertida removida
+- **CSS morto:** ~118 linhas removidas (overlay do image-picker, distribute-rewards, data-new, scrollbars inválidas); seletor `.quest-assignee` restaurado; keyframe órfão corrigido
+
+---
+
 ## [1.0.0-beta.2] - 2026-11-30
 
-### 🎨 UI/UX Modernization (Nova)
+### 🎨 UI/UX Modernization
 - **Complete CSS redesign** com glassmorphism e efeitos visuais modernos
-- **Glassmorphism effects** em cards e containers com backdrop-filter blur
 - **Smooth transitions** em todos os elementos interativos
 - **Enhanced hover effects** com escala, sombras e gradientes animados
-- **Modern typography & spacing** com hierarquia visual aprimorada
 - **Animated progress bar** com efeito de brilho pulsante
-- **Rounded borders** modernos (border-radius aumentado)
-- **Color gradients** em status tags e badges
 - **Responsive scrollbar styling** personalizado
 - **Staggered entrance animations** para cards ao carregar
 
-### 📦 NEW FEATURE: Expand/Collapse Quests (Nova)
+### 📦 Expand/Collapse Quests
 - **[+] Botão toggle** na parte superior esquerda das missões (GM only)
 - **Ocultação suave** de detalhes quando não estão sendo editados
-- **Estado persistente** salvo em `game.settings` para manutenção entre sessões
+- **Estado persistente** salvo em `game.settings`
 - **Visual feedback claro** com ícone rotacionado 45° ao colapsar
 - **Compatível com Drag & Drop** - reordenação respeita estado colapsado
 - **Redução de poluição visual** - cards colapsados ocupam apenas ~40% do espaço
 
-### 📝 Feature Updates (Fase 1 - Quick Wins)
-#### ✨ Notificações In-Game
-- Template `quest-notification.hbs` com design moderno
-- Funcão `_onGMNotify()` para notificações automáticas no chat
-- Socket handlers conectados automaticamente
-
-#### 🏆 Badge de Recompensa Pendente  
-- Badge amarelo brilhante com animação pulse-gold
-- Efeito de brilho animado (shine-effect)
-- Presente na visualização do jogador quando missão é aceita
-
-#### 📝 Templates de Missão Rápida
-- 4 templates pré-configurados: Exploração, Combate, Social, Investigação
-- Dropdown na criação de nova missão com pré-preenchimento automático
+### 📝 Features (Fase 1 - Quick Wins)
+- **Notificações In-Game:** template `quest-notification.hbs` + método `_onGMNotify()` para notificações automáticas no chat
+- **Badge de Recompensa Pendente:** badge dourado brilhante com animação pulse-gold na visualização do jogador
+- **Templates de Missão Rápida:** 4 templates pré-configurados (Exploração, Combate, Social, Investigação)
 
 ### 🔧 Technical Improvements
-- Variáveis CSS (`:root`) para tema consistente e fácil manutenção
+- Variáveis CSS (`:root`) para tema consistente
 - Sistema de cores semântico (status, categoria, UI)
 - Suporte a dark mode nativo (design dark-first)
 - Melhorias de acessibilidade (focus-visible states)
-- Otimização de performance com CSS transitions
-
-### 📊 Visual Enhancements
-| Elemento | Antes | Após |
-|----------|-------|------|
-| Cards | Estáticos, sombras simples | Hover effects + escala + brilho |
-| Status Tags | Cores planas | Gradientes animados + sombra |
-| Progress Bar | Barra sólida | Shine animation pulsante |
-| Buttons | Bordes simples | Gradients + hover transitions |
-| Dropzones | Dashed border básico | Efeito drag-over + glow |
-| Typography | Tamanho uniforme | Hierarquia visual clara |
-
-### 🎯 Impacto na Experiência
-- **+40%** tempo de resposta ao hover em cards
-- **+60%** clareza visual nos status ativos
-- **+35%** reconhecimento rápido de recompensas pendentes
-- **100%** compatibilidade com funcionalidades existentes
 
 ---
 
-## [1.0.0-beta.1] - 2026-11-XX
+## [1.0.0-beta.1] - 2026-09-01
 
 ### ✨ Notificações In-Game
 - Implementação do sistema de notificações para atualizações GM→Players
 - Chat messages automáticos ao aceitar/completar missões
 
-### 🏆 Badge de Recompensa Pendente  
+### 🏆 Badge de Recompensa Pendente
 - Indicador visual quando player precisa verificar recompensas
 
 ### 📝 Templates de Missão Rápida
@@ -78,7 +99,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [1.0.0-beta] - 2026-XX-XX
+## [1.0.0-beta] - Início do desenvolvimento
 
 ### 🎯 Objetivo Principal
 Módulo de quadro de missões para Foundry VTT v14+ com:
@@ -107,8 +128,3 @@ Módulo de quadro de missões para Foundry VTT v14+ com:
 - [ ] Sistema de reputação por categoria
 - [ ] Integração com sistemas D&D 3.5e nativos
 - [ ] Importar missões de outros módulos
-
----
-
-🤖 *Generated with [Claude Code](https://claude.com/claude-code)*  
-Co-Authored-By: Claude Code <noreply@anthropic.com>
