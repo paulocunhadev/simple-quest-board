@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0-beta.8] - 2026-12-10
+
+Hotfix beta.8 — a correção de rolagem do beta.7 não resolveu o problema: a cadeia de altura do ApplicationV2 quebrava no wrapper das PARTS.
+
+### 🐛 Correções
+- **Scroll/altura ainda quebrado (causa raiz):** o Foundry renderiza as PARTS dentro de um wrapper `[data-application-part]` que **não é flex por padrão** — o `height: 100%` do container (beta.7) resolvia para `auto` porque o wrapper não tinha altura definida, e a lista nunca rolava. Corrigido com a cadeia flex completa: `.window-content` → `[data-application-part]` → `.quest-board-container` → `.quest-list`, todos com `flex: 1; min-height: 0` (padrão de áreas roláveis do ApplicationV2, cf. TOR2E ADR-0010)
+- **Preservação de scroll:** adicionada a propriedade `scrollable: [".quest-list"]` na PARTS `main` — o Foundry preserva a posição de rolagem entre re-renders (antes, cada re-render resetava o scroll para zero)
+- **Removido o `!important`** do overflow em `.window-content` — a cadeia flex agora resolve a altura corretamente; o `overflow-y: auto` permanece como rede de segurança sem `!important`
+
+---
+
 ## [1.0.0-beta.7] - 2026-12-10
 
 Hotfix beta.7 — correções de interação e layout relatadas nos testes reais do beta.6:

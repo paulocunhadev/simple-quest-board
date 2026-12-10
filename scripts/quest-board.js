@@ -102,7 +102,10 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     static PARTS = {
         main: {
-            template: "modules/simple-quest-board/templates/quest-board.hbs"
+            template: "modules/simple-quest-board/templates/quest-board.hbs",
+            // Preserva a posição de rolagem da lista entre re-renders
+            // (o CSS `.quest-list { overflow-y: auto }` é quem habilita a rolagem)
+            scrollable: [".quest-list"]
         }
     };
 

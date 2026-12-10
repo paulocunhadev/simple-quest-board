@@ -66,6 +66,26 @@
 /* ==========================================================================
    2. CONTAINER & LAYOUT - Glassmorphism Foundation
    ========================================================================== */
+/* ── Cadeia de altura da janela ApplicationV2 ─────────────────────────────
+   Foundry renderiza as PARTS dentro de um wrapper [data-application-part]
+   que NÃO é flex por padrão — sem este elo, height/flex do container não
+   resolve e a lista nunca rola (conteúdo é cortado pela janela).
+   Cadeia: .window-content → [data-application-part] → container → lista.
+   Padrão conforme o guia de áreas roláveis do ApplicationV2 (TOR2E ADR-0010). */
+#simple-quest-board .window-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto; /* rede de segurança se a cadeia flex falhar */
+}
+
+#simple-quest-board [data-application-part] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
 .quest-board-container {
     display: flex;
     flex-direction: column;
@@ -76,9 +96,9 @@
         #251F18 50%,
         #2B241C 100%);
     color: var(--text-primary);
-    /* Preenche a altura da janela (quando o wrapper do Foundry tem altura
-       definida) para a lista rolar internamente em vez de ser cortada */
-    height: 100%;
+    /* flex:1 + min-height:0 ocupa exatamente o espaço do wrapper da parte;
+       height:100% não funcionava porque o wrapper não tem altura definida */
+    flex: 1;
     min-height: 0;
     border-radius: var(--radius-lg);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
@@ -93,16 +113,9 @@
     /* flex:1 + min-height:0 faz a lista ocupar exatamente o espaço restante
        da janela (rolando internamente). O antigo max-height fixo de 520px
        estourava a janela de 620px e cortava o rodapé dos cards */
-    flex: 1 1 auto;
+    flex: 1;
     min-height: 0;
     padding: var(--spacing-sm);
-}
-
-/* Rede de segurança: o Foundry v13+ não garante rolagem do wrapper da janela
-   (issues #11186/#13699 no repositório core) — se o quadro ainda assim
-   transbordar, permite rolar em vez de cortar o conteúdo */
-#simple-quest-board .window-content {
-    overflow-y: auto !important;
 }
 
 /* ==========================================================================

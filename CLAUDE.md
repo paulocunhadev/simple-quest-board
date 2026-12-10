@@ -5,7 +5,7 @@
 **Simple Quest Board** is a Foundry VTT module (v14.x+) that provides an editable quest board for Game Masters (GMs), visible to players. It features socket-based GM→Player notifications, drag & drop support, and a modern RPG-themed UI design system with WCAG-adjusted contrast.
 
 **Module ID:** `simple-quest-board`  
-**Version:** 1.0.0-beta.7  
+**Version:** 1.0.0-beta.8  
 **License:** MIT
 
 ---
@@ -201,7 +201,7 @@ There is **no `.glass-panel` class** — glass effects use the `--bg-glass` toke
 
 ⚠️ **Decorative pseudo-elements require `pointer-events: none`:** the `.quest-card` overlays (`::before` stripe, `:hover::after` glow) cover the entire card — without it they intercept every click/focus on inputs and buttons (CSS masks affect painting only, NOT hit-testing). This broke all card interaction in beta.6 testing; fixed in beta.7.
 
-⚠️ **The quest list must never have a fixed `max-height`:** `.quest-board-container` uses `height: 100%` and `.quest-list` uses `flex: 1 1 auto; min-height: 0` (internal scrolling), so content always fits the window. The old fixed `max-height: 520px` overflowed the default 620px window and clipped card bottoms (fixed in beta.7).
+⚠️ **Scroll requires the full ApplicationV2 flex chain:** Foundry renders PARTS inside a `[data-application-part]` wrapper that is NOT flex by default — `height: 100%` on the board container resolves to `auto` without it. The working chain (beta.8): `.window-content` → `[data-application-part]` → `.quest-board-container` → `.quest-list`, each with `flex: 1; min-height: 0`. The PARTS `main` also declares `scrollable: [".quest-list"]` so Foundry preserves scroll position across re-renders. Never reintroduce a fixed `max-height` on the list.
 
 ### Collapse mechanics
 
@@ -305,6 +305,6 @@ The "Abrir Quadro de Missões" macro is auto-created in the `quest-board-macros`
 
 ---
 
-**Simple Quest Board v1.0.0-beta.7** — *"Simples, elegante e poderoso"* 🎲  
+**Simple Quest Board v1.0.0-beta.8** — *"Simples, elegante e poderoso"* 🎲  
 **Compatible com:** Foundry VTT v14.x+  
 **Developer:** Paulo Brancalhão Cunha
