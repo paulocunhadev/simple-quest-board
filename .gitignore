@@ -6,3 +6,5 @@ Thumbs.db
 *.log
 *.zip
 node_modules/
+# Artefatos de runtime do LevelDB (compêndios) — nunca comitar
+packs/**/LOCK

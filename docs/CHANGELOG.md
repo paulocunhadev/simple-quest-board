@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0-beta.6] - 2026-12-10
+
+Hotfix beta.6 — erros relatados em testes reais com Foundry VTT v14 (não capturados pela revisão estática do beta.5):
+
+### 🐛 Correções
+- **Template do quadro quebrado (app não abria):** o bloco `{{#if ../isGM}}` (chrome do GM: botão de colapsar + drag handle) nunca era fechado e um `{{#unless}}` aninhado dentro de `{{#if}}` estava malformado — o Handlebars falhava com *"unless doesn't match if"* (e, estruturalmente, o `{{else}}` do vazio pertencia ao bloco errado). Restruturado com a flag de contexto `showGMInputs` (GM && expandido) e `{{/if}}` fechando corretamente após o drag handle
+- **Macro em compêndio travado:** o hook `ready` estourava *"You may not create documents in the locked compendium"* (rejeição não tratada). Agora detecta `pack.locked` e cria a macro **no mundo** como fallback (uma única vez, identificada pela flag `autoCreated`); todo o bloco foi protegido com `try/catch`
+- **`LOCK` do compêndio removido do repositório:** artefato de runtime de 0 bytes commitado desde o início (o compêndio era vazio — nenhum `.ldb` — e a macro nunca existiu nele); entrada `packs/**/LOCK` adicionada ao `.gitignore`
+
+---
+
 ## [1.0.0-beta.5] - 2026-12-10
 
 Release de correções: aplica todos os itens da revisão completa do projeto (auditoria beta.4).

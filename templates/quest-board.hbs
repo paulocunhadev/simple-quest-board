@@ -44,11 +44,12 @@
             <div class="drag-handle" title="Arraste para reordenar">
                 <i class="fas fa-grip-vertical"></i>
             </div>
+            {{/if}}
 
             <div class="quest-header">
                 <!-- Quando colapsado, sempre mostrar visualização estilo player (título e status visíveis) -->
-                <div class="quest-header-player {{#if ../isGM}}{{#unless this.isCollapsed}}quest-header-inputs{{/unless}}{{/if}}">
-                    {{#if ../isGM}}{{#unless this.isCollapsed}}
+                <div class="quest-header-player {{#if this.showGMInputs}}quest-header-inputs{{/if}}">
+                    {{#if this.showGMInputs}}
                     <!-- Inputs do GM (normalmente visíveis) -->
                     <input type="text" class="quest-input title-input" data-field="title" value="{{this.title}}" placeholder="Título da Missão..." />
 
@@ -67,10 +68,10 @@
                     <!-- Visualização estilo player (sempre visível, mesmo quando colapsado) -->
                     <h3 class="quest-title-player">{{this.title}}</h3>
                     <div class="quest-player-meta">
-                        <span class="category-tag category-{{this.category}}" style="{{#if ../isGM}}{{#unless this.isCollapsed}}display: none;{{/unless}}{{/if}}">
+                        <span class="category-tag category-{{this.category}}">
                             <i class="{{this.categoryIcon}}"></i> {{this.categoryLabel}}
                         </span>
-                        <span class="status-tag status-{{this.status}}" style="{{#if ../isGM}}{{#unless this.isCollapsed}}display: none;{{/unless}}{{/if}}">
+                        <span class="status-tag status-{{this.status}}">
                             {{#if this.isAvailable}}Disponível{{/if}}
                             {{#if this.isInProgress}}Em Andamento{{/if}}
                             {{#if this.isCompleted}}Concluída{{/if}}

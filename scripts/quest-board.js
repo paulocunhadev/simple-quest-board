@@ -171,6 +171,9 @@ class QuestBoardApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 enrichedDescription,
                 rewards: rewardsList,
                 isCollapsed,
+                // Flag única usada pelo template: GM com card expandido vê os inputs editáveis;
+                // caso contrário (player OU GM colapsado) vê a visualização estilo player
+                showGMInputs: game.user.isGM && !isCollapsed,
                 contratants: contratantsList,
                 tasks,
                 completedTasksCount,
@@ -844,28 +847,48 @@ Hooks.once("ready", async () => {
     if (!game.user.isGM) return;
 
     const packKey = "simple-quest-board.quest-board-macros";
-    const pack = game.packs.get(packKey);
+    const macroData = {
+        name: "Abrir Quadro de Missões",
+        type: "script",
+        img: "icons/sundries/books/book-backed-blue-gold.webp",
+        command: `game.modules.get("simple-quest-board")?.QuestBoardApp?.open();`,
+        flags: { "simple-quest-board": { autoCreated: true } }
+    };
 
-    if (!pack) {
-        console.warn(`Simple Quest Board | Compêndio ${packKey} não encontrado no manifest.`);
-        return;
-    }
+    // Nenhum erro pode estourar como rejeição não tratada: toda falha vira apenas um console.warn
+    try {
+        const pack = game.packs.get(packKey);
+        if (!pack) {
+            console.warn(`Simple Quest Board | Compêndio ${packKey} não encontrado no manifest.`);
+            return;
+        }
 
-    // Solução: Força o index a carregar o campo "name" explicitamente
-    const index = await pack.getIndex({ fields: ["name"] });
-    const existingMacro = index.find(m => m.name === "Abrir Quadro de Missões");
+        // O Foundry v14 recusa criação de documentos em compêndios travados (LOCK):
+        // "You may not create documents in the locked compendium". Nesse caso,
+        // criar a macro diretamente no mundo (uma única vez) como fallback.
+        if (pack.locked) {
+            console.warn(`Simple Quest Board | Compêndio ${packKey} está bloqueado — criando a macro no mundo como fallback.`);
+            const worldMacro = game.macros.find(m =>
+                m.name === macroData.name && m.flags?.["simple-quest-board"]?.autoCreated
+            );
+            if (!worldMacro) {
+                await Macro.create(macroData);
+                ui.notifications.info("Simple Quest Board: macro 'Abrir Quadro de Missões' criada no seu mundo.");
+            }
+            return;
+        }
 
-    // Cria a macro apenas se ela NÃO existir no compêndio
-    if (!existingMacro) {
-        const macro = await Macro.create({
-            name: "Abrir Quadro de Missões",
-            type: "script",
-            img: "icons/sundries/books/book-backed-blue-gold.webp",
-            command: `game.modules.get("simple-quest-board")?.QuestBoardApp?.open();`,
-            flags: { "simple-quest-board": { autoCreated: true } }
-        }, { temporary: true });
+        // Solução: Força o index a carregar o campo "name" explicitamente
+        const index = await pack.getIndex({ fields: ["name"] });
+        const existingMacro = index.find(m => m.name === macroData.name);
 
+        // Cria a macro apenas se ela NÃO existir no compêndio
+        if (existingMacro) return;
+
+        const macro = await Macro.create(macroData, { temporary: true });
         await pack.importDocument(macro);
         ui.notifications.info("Simple Quest Board: Macro adicionada ao compêndio!");
+    } catch (err) {
+        console.warn("Simple Quest Board | Falha ao criar a macro automaticamente:", err);
     }
 });

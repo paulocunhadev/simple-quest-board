@@ -5,7 +5,7 @@
 **Simple Quest Board** is a Foundry VTT module (v14.x+) that provides an editable quest board for Game Masters (GMs), visible to players. It features socket-based GM→Player notifications, drag & drop support, and a modern RPG-themed UI design system with WCAG-adjusted contrast.
 
 **Module ID:** `simple-quest-board`  
-**Version:** 1.0.0-beta.5  
+**Version:** 1.0.0-beta.6  
 **License:** MIT
 
 ---
@@ -127,7 +127,7 @@ Four presets (exploration, combat, social, investigation) offered in the "Nova M
 
 1. Reloads `#collapsedQuests` from settings (normalized with `.map(String)`).
 2. Filters quests by status/category/search.
-3. Builds each quest's render context: computed `category`, `categoryLabel`, `categoryIcon`, `enrichedDescription` (via `TextEditor.enrichHTML(..., { async: true, secrets: game.user.isGM })` — secrets allowed here because this is the GM's own editor view), mapped `rewards` with icons, `isCollapsed` (drives the template's `is-collapsed` class), `completedTasksCount`, `progressPercent`, and `isAvailable/isInProgress/isCompleted`.
+3. Builds each quest's render context: computed `category`, `categoryLabel`, `categoryIcon`, `enrichedDescription` (via `TextEditor.enrichHTML(..., { async: true, secrets: game.user.isGM })` — secrets allowed here because this is the GM's own editor view), mapped `rewards` with icons, `isCollapsed` (drives the template's `is-collapsed` class), `showGMInputs` (`game.user.isGM && !isCollapsed` — the single flag that switches the header between GM inputs and player-style view; never nest `{{#if}}`/`{{#unless}}` in the template for this), `completedTasksCount`, `progressPercent`, and `isAvailable/isInProgress/isCompleted`.
 4. Returns `{ isGM, quests, currentStatusFilter, currentCategoryFilter, searchQuery, collapsedQuests }`.
 
 ### `_onRender(context, options)`
@@ -201,7 +201,7 @@ There is **no `.glass-panel` class** — glass effects use the `--bg-glass` toke
 
 ### Collapse mechanics
 
-`quest-board.hbs` renders `is-collapsed` on `.quest-card` when `this.isCollapsed`; CSS (`.quest-card.is-collapsed ...`) hides `.quest-body`, `.quest-header-inputs`, `.quest-header-actions` and shrinks padding. The wrapper carrying editable GM inputs only gets `quest-header-inputs` when the GM is **not** collapsed.
+`quest-board.hbs` renders `is-collapsed` on `.quest-card` when `this.isCollapsed`; CSS (`.quest-card.is-collapsed ...`) hides `.quest-body`, `.quest-header-inputs`, `.quest-header-actions` and shrinks padding. The wrapper carrying editable GM inputs only gets `quest-header-inputs` when `showGMInputs` (GM **and** not collapsed). ⚠️ The GM-only chrome block (`{{#if ../isGM}}` for the collapse button + drag handle) must be closed **before** `.quest-header` opens — an unclosed block here silently breaks the whole template ("unless doesn't match if" / mismatched `{{else}}`).
 
 ---
 
@@ -273,7 +273,7 @@ Conventional Commits in Portuguese are the norm (`feat:`, `fix:`, `fix(ui):`, `c
 
 ### Macros
 
-The "Abrir Quadro de Missões" macro is auto-created in the `quest-board-macros` compendium on `ready` (GM) if missing — it calls `game.modules.get("simple-quest-board").QuestBoardApp.open()`.
+The "Abrir Quadro de Missões" macro is auto-created in the `quest-board-macros` compendium on `ready` (GM) if missing — it calls `game.modules.get("simple-quest-board").QuestBoardApp.open()`. If the compendium is locked (`pack.locked` — Foundry v14 refuses document creation in locked packs), the macro is created **in the world** instead (once, flagged `simple-quest-board.autoCreated`). The whole block is wrapped in `try/catch` — never let it surface as an unhandled promise rejection. Never commit the pack's `LOCK` file (LevelDB/runtime artifact; gitignored via `packs/**/LOCK`).
 
 ---
 
@@ -301,6 +301,6 @@ The "Abrir Quadro de Missões" macro is auto-created in the `quest-board-macros`
 
 ---
 
-**Simple Quest Board v1.0.0-beta.5** — *"Simples, elegante e poderoso"* 🎲  
+**Simple Quest Board v1.0.0-beta.6** — *"Simples, elegante e poderoso"* 🎲  
 **Compatible com:** Foundry VTT v14.x+  
 **Developer:** Paulo Brancalhão Cunha
